@@ -1,0 +1,7 @@
+[package]
+name = "Firda template"
+version = "0.1.0"
+entrypoint = "template.typ"
+authors = ["Sven Imholz"]
+license = "MIT"
+description = "Template voor documenten met een Firda Huisstijl"
