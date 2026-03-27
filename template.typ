@@ -7,7 +7,7 @@
 #let zowatZwart = rgb("#3c3c3c")
 #let margin = 3cm
 
-#let firda_logo = image("../assets/Firda_Logo_Groen_RGB.svg")
+#let firda_logo = image("./assets/Firda_Logo_Groen_RGB.svg")
 #let firda_logo_met_driehoek = box(
   [
     #place(
