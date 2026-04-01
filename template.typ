@@ -42,6 +42,8 @@
     number-align: end,
   )
 
+  show heading.where(level: 1): it => pagebreak(weak: true) + it
+
   let heading_settings = it => text(fill: leisteenGroen, font: "Constantia")[#it]
 
   show title: heading_settings
