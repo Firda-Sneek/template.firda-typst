@@ -21,8 +21,8 @@
   ],
 )
 
-#let firda_template(doc) = {
-  set page(fill: wit)
+#let firda_template(title, authors, title_page_content, doc) = {
+  set page(fill: white)
   set heading(numbering: "1.")
   set text(
     fill: zowatZwart,
@@ -71,5 +71,26 @@
 
   set table(fill: (x, y) => if calc.rem(y, 2) == 0 or x == 0 { jadeGrijsgroen })
 
+  set document(title: title, author: authors)
+
+  // Document preamble
+  [
+    #std.title(title)
+
+    Geschreven door:
+    #if type(authors) == array {
+      authors = authors.sorted()
+      for author in authors { if author != authors.last() [#author, ] else [#author] }
+    } else {
+      authors
+    }
+
+    Voor het laatst gecompileerd op #datetime.today().display("[day]-[month]-[year]").
+
+    #title_page_content
+
+    #outline()
+  ]
+  // The document content
   doc
 }
