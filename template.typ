@@ -47,6 +47,7 @@
   let heading_settings = it => text(fill: leisteenGroen, font: "Constantia")[#it]
 
   show title: heading_settings
+  show title: set text(size: 1.5em)
   show heading: heading_settings
 
   // Ref functie laat hiermee de inhoud van de heading zien.
@@ -75,7 +76,7 @@
 
   // Document preamble
   [
-    #std.title(title)
+    #std.title()
 
     Geschreven door:
     #if type(authors) == array {
