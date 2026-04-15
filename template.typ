@@ -50,16 +50,6 @@
   show title: set text(size: 1.5em)
   show heading: heading_settings
 
-  // Ref functie laat hiermee de inhoud van de heading zien.
-  // Voor een gegeven heading met label: [ = Heading naam <heading-label> ]
-  // maakt de ref functie met deze show regel een output van: [In deze tekst wordt verwezen naar Heading naam (p. 3)]
-  // Waar (p. 3) de pagina is waar de heading zich bevindt en `Heading naam` de naam van de heading is.
-  // Als er niet verwezen wordt naar een heading dan wordt de gebruikelijke wijze van refereren gebruikt.
-  show ref: it => if it.element.func() != heading { it } else {
-    let l = it.target // label
-    let h = it.element // heading
-    link(l, [#h.body (p. #h.location().page())])
-  }
   // Tabellen layout
   show table: set table(stroke: zowatZwart, inset: 1em)
   show table.cell: it => {
