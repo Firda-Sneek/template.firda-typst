@@ -51,7 +51,7 @@
   show heading: heading_settings
 
   // Tabellen layout
-  show table: set table(stroke: zowatZwart, inset: 1em)
+  show table: set table(stroke: none, inset: 1em)
   show table.cell: it => {
     if it.x == 0 or it.y == 0 {
       strong(it)
@@ -60,7 +60,11 @@
     }
   }
 
-  set table(fill: (x, y) => if calc.rem(y, 2) == 0 or x == 0 { jadeGrijsgroen })
+  set table(fill: (x, y) => if y == 0 {
+    jadeGrijsgroen
+  } else if x == 0 { color.lighten(jadeGrijsgroen, 40%) } else if calc.rem(y, 2) == 0 {
+    color.lighten(jadeGrijsgroen, 80%)
+  })
 
   set document(title: title, author: authors)
 
