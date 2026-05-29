@@ -21,7 +21,7 @@
   ],
 )
 
-#let firda_template(title, authors, title_page_content, doc) = {
+#let firda_template(title: "Firda template-document", authors: (), doc) = {
   set page(fill: white)
   set heading(numbering: "1.")
   set text(
@@ -44,10 +44,9 @@
 
   show heading.where(level: 1): it => pagebreak(weak: true) + it
 
-  let heading_settings = it => text(fill: leisteenGroen, font: "Constantia")[#it]
+  let heading_settings = size: 1em, it => text(fill: leisteenGroen, font: "Constantia", size: size)[#it]
 
-  show title: heading_settings
-  show title: set text(size: 1.5em)
+  show title: heading_settings(size: 2em)
   show heading: heading_settings
 
   // Tabellen layout
@@ -68,6 +67,11 @@
 
   set document(title: title, author: authors)
 
+  doc
+}
+
+#let firda_document(title: "Firda template-document", authors: (), title_page_content: [], doc) = {
+  firda_template(title, authors, doc)
   // Document preamble
   [
     #std.title()
