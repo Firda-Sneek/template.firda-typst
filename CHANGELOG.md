@@ -2,6 +2,11 @@
 
 Versies van `@local/firda-template`. Tag elke versie als `v<versie>`.
 
+## 0.2.3
+
+- **Cover-balkje binnen het donkere vlak:** de tekstbreedte van het gele balkje op de cover volgt uit de geometrie. De schuine kant loopt evenwijdig aan de snijlijn, op minstens `cover-balkje-marge` (standaard 0,7 cm horizontaal) afstand, gemeten op de bovenkant van het balkje (het smalste punt). Daarnaast geldt hoogstens 80% van de tekstbreedte. Een lange subtitel loopt door op meer regels in plaats van in het witte deel uit te steken. Een hoger balkje schuift omhoog (onderkant minstens 1 cm boven de papierrand); de breedte wordt dan opnieuw berekend. Schaalt mee met `cover-balkje-dy` en `cover-snijlijn`.
+- `firda-balkje(max-width: ...)` accepteert naast een ratio ook een vaste lengte.
+
 ## 0.2.2
 
 - **Paginanummer in een driehoek rechtsonder:** op elke pagina (behalve de cover) een leisteen groene driehoek tegen de onder- en rechterrand, schuine zijde onder +60° (breedte `paginanummer-breedte`, standaard 1,7 cm; hoogte = breedte × √3 ≈ 2,94 cm). Het nummer staat in wit Work Sans SemiBold (11pt bij 1,7 cm, schaalt mee) als `n` in plaats van `n/N` in de tekst. Uitzetten met `paginanummer-driehoek: false` (dan weer een nummer rechtsonder in de voettekst). De driehoek blijft binnen de marges van 3 cm en is een PDF-artifact.
