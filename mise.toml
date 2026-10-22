@@ -1,0 +1,19 @@
+# Typst-tooling Firda – firda-template (library)
+# Auteur: Sven Imholz
+# Gebruik: mise install && mise run install && mise run compile
+
+[tools]
+typst = "0.15.1"
+
+[tasks.install]
+description = "Installeer deze repo als @local/firda-template:<versie> (symlink/junction; FIRDA_INSTALL_MODE=copy voor een kopie)"
+run = "sh scripts/install.sh"
+run_windows = "powershell -NoProfile -ExecutionPolicy Bypass -File scripts\\install.ps1"
+
+[tasks.compile]
+description = "Compileer voorbeeld.typ naar out/voorbeeld.pdf"
+run = "typst compile voorbeeld.typ out/voorbeeld.pdf"
+
+[tasks.watch]
+description = "Typst watch op voorbeeld.typ (extra args zoals --open worden doorgegeven)"
+run = "typst watch voorbeeld.typ out/voorbeeld.pdf"

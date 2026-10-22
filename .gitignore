@@ -1,0 +1,9 @@
+# Build-output (mise run compile / watch)
+out/*
+!out/.gitkeep
+*.pdf
+
+# Editors / OS
+.vscode
+.idea
+.DS_Store
