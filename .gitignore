@@ -3,6 +3,9 @@ out/*
 !out/.gitkeep
 *.pdf
 
+# Eigen (gelicenseerde) fonts, zoals Larken: nooit committen
+fonts/
+
 # Editors / OS
 .vscode
 .idea
