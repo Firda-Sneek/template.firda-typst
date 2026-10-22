@@ -2,6 +2,10 @@
 
 Versies van `@local/firda-template`. Tag elke versie als `v<versie>`.
 
+## 0.2.4
+
+- **Meer ruimte rond het cover-balkje:** `cover-balkje-marge` standaard 3 cm horizontaal tot de snijlijn (loodrecht ca. 2,6 cm), was 0,7 cm. Nieuwe parameter `cover-balkje-onderrand` (standaard 1,65 cm, gelijk aan de standaardpositie van een balkje van één regel op 92%): een hoger balkje schuift omhoog in plaats van dichter bij de onderrand te komen (was 1 cm). Een subtitel die niet past breekt over meer regels. Korte subtitels (bv. "Handleiding projectdocumentatie") veranderen niet.
+
 ## 0.2.3
 
 - **Cover-balkje binnen het donkere vlak:** de tekstbreedte van het gele balkje op de cover volgt uit de geometrie. De schuine kant loopt evenwijdig aan de snijlijn, op minstens `cover-balkje-marge` (standaard 0,7 cm horizontaal) afstand, gemeten op de bovenkant van het balkje (het smalste punt). Daarnaast geldt hoogstens 80% van de tekstbreedte. Een lange subtitel loopt door op meer regels in plaats van in het witte deel uit te steken. Een hoger balkje schuift omhoog (onderkant minstens 1 cm boven de papierrand); de breedte wordt dan opnieuw berekend. Schaalt mee met `cover-balkje-dy` en `cover-snijlijn`.

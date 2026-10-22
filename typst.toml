@@ -1,6 +1,6 @@
 [package]
 name = "firda-template"
-version = "0.2.3"
+version = "0.2.4"
 entrypoint = "template.typ"
 authors = ["Sven Imholz"]
 license = "MIT"
