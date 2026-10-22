@@ -1,95 +1,475 @@
+// firda-template – Typst-template in de Firda-huisstijl
+// Auteur: Sven Imholz
+// Huisstijlregels en de vertaling naar deze template: docs/huisstijl.md
+
+// ---------------------------------------------------------------------------
+// Kleuren
+// ---------------------------------------------------------------------------
 #let leisteenGroen = rgb("#3a5757")
 #let morgendauwBlauw = rgb("#95cdea")
 #let levendigGeel = rgb("#ffcd00")
-#let keiGrijs = rgb("#7e9e9b")
-#let jadeGrijsgroen = rgb("#bccec2")
+#let keiGrijs = rgb("#7e9e9b") // alleen als vlak/decoratie, niet voor kleine tekst
+#let jadeGrijsgroen = rgb("#bccec2") // alleen als vlak/decoratie, te weinig contrast voor tekst
 #let wit = rgb("#ffffff")
 #let zowatZwart = rgb("#3c3c3c")
 #let margin = 3cm
 
-#let firda_logo = image("./assets/Firda_Logo_Groen_RGB.svg")
-#let firda_logo_met_driehoek = box(
+// Kleuren die als tekstkleur voor tussenkopjes/quotes zijn toegestaan
+#let accentkleuren = (leisteenGroen, morgendauwBlauw, keiGrijs)
+
+// ---------------------------------------------------------------------------
+// Lettertypes
+// ---------------------------------------------------------------------------
+// Larken (alleen regular) voor titel, hoofdkoppen, quotes en grote cijfers.
+// Larken is commercieel: iedereen licenseert hem zelf (zie docs/huisstijl.md).
+#let kop-fonts = ("Larken", "Constantia", "Libertinus Serif")
+// Work Sans voor al het andere (meegeleverd in assets/fonts, OFL).
+#let tekst-fonts = ("Work Sans", "Segoe UI", "Libertinus Serif")
+
+// Standaardgroottes voor A4
+#let titel-grootte = 36pt
+#let kop1-grootte = 24pt
+
+#let _check-kleur(kleur, toegestaan, wat) = {
+  assert(
+    toegestaan.contains(kleur),
+    message: wat + ": kleur niet toegestaan volgens de Firda-huisstijl (zie docs/huisstijl.md)",
+  )
+}
+
+// ---------------------------------------------------------------------------
+// Logo
+// ---------------------------------------------------------------------------
+#let firda-logo = image("./assets/Firda_Logo_Groen_RGB.svg", alt: "Logo van Firda")
+#let firda_logo = firda-logo // deprecated alias
+
+// De driehoek achter het logo heeft een schuine zijde van 60° (zoals de
+// snede tussen de 'r' en de 'd' in het logo).
+#let firda-logo-met-driehoek = box(
   [
     #place(
       top + left,
       layout(size => [
-        #let (height, width) = measure([#firda_logo], ..size)
-        #polygon(fill: jadeGrijsgroen, (0pt, 0pt), ((width * 0.7055), 0pt), (0pt, width * 1.222))
+        #let (height, width) = measure([#firda-logo], ..size)
+        #pdf.artifact(polygon(fill: jadeGrijsgroen, (0pt, 0pt), ((width * 0.7055), 0pt), (0pt, width * 1.222)))
       ]),
     )
-    #firda_logo
+    #firda-logo
   ],
 )
+#let firda_logo_met_driehoek = firda-logo-met-driehoek // deprecated alias
 
-#let firda_template(title: "Firda template-document", authors: (), doc) = {
-  set page(fill: white)
-  set heading(numbering: "1.")
-  set text(
-    fill: zowatZwart,
-    size: 14pt,
-    font: "Segoe UI",
-    lang: "nl",
-  )
+// ---------------------------------------------------------------------------
+// Basis-template
+// ---------------------------------------------------------------------------
+#let firda-template(
+  title: "Firda template-document",
+  authors: (),
+  lang: "nl",
+  font-size: 11pt,
+  title-size: titel-grootte,
+  heading1-size: kop1-grootte,
+  heading-numbering: "1.",
+  pagebreak-h1: true,
+  subheading-color: leisteenGroen,
+  paper: "a4",
+  date: auto,
+  doc,
+) = {
+  _check-kleur(subheading-color, accentkleuren, "subheading-color")
+
+  set document(title: title, author: authors, date: date)
   set page(
+    paper: paper,
+    fill: white,
     margin: margin,
-    header: place(
-      left + top,
-      float: true,
-      dx: -margin,
-      firda_logo_met_driehoek,
-    ),
+    header: place(left + top, float: true, dx: -margin, firda-logo-met-driehoek),
     numbering: "1/1",
     number-align: end,
   )
+  set text(fill: zowatZwart, size: font-size, font: tekst-fonts, lang: lang)
+  set par(leading: 0.7em, spacing: 1.2em)
+  set heading(numbering: heading-numbering)
 
-  show heading.where(level: 1): it => pagebreak(weak: true) + it
+  // Titel: Larken regular, zowatZwart
+  show std.title: set text(font: kop-fonts, weight: "regular", size: title-size, fill: zowatZwart)
+  show std.title: set block(below: 1em)
 
-  let heading_settings(size: 1em, it) = text(fill: leisteenGroen, font: "Constantia", size: size)[#it]
-
-  show title: heading_settings.with(size: 2em)
-  show heading: heading_settings
-
-  // Tabellen layout
-  show table: set table(stroke: none, inset: 1em)
-  show table.cell: it => {
-    if it.x == 0 or it.y == 0 {
-      strong(it)
-    } else {
-      it
-    }
+  // Hoofdkop (niveau 1): Larken regular, zowatZwart, met groot hoofdstuknummer
+  show heading.where(level: 1): it => {
+    if pagebreak-h1 { pagebreak(weak: true) }
+    set text(font: kop-fonts, weight: "regular", fill: zowatZwart)
+    block(above: 1.5em, below: 1em, sticky: true, {
+      if it.numbering != none and type(it.numbering) == str {
+        let nr = counter(heading).display(it.numbering).trim(".", at: end)
+        block(below: 0.3em, text(size: heading1-size * 2.2, fill: leisteenGroen, nr))
+      }
+      text(size: heading1-size, it.body)
+    })
   }
 
+  // Tussenkopjes (niveau 2+): Work Sans semibold in een huisstijlkleur
+  show heading.where(level: 2): set text(size: font-size * 1.35)
+  show heading.where(level: 3): set text(size: font-size * 1.15)
+  show heading: it => {
+    if it.level == 1 { return it }
+    set text(font: tekst-fonts, weight: "semibold", fill: subheading-color)
+    block(above: 1.4em, below: 0.8em, sticky: true, it)
+  }
+
+  // Inhoudsopgave: hoofdstukken met grote Larken-cijfers
+  show outline.entry.where(level: 1): it => {
+    set block(above: 1.1em)
+    let prefix = it.prefix()
+    let nr = if prefix == none { none } else {
+      text(font: kop-fonts, weight: "regular", size: 1.8em, fill: leisteenGroen, prefix)
+    }
+    link(it.element.location(), it.indented(nr, text(weight: "semibold", it.inner())))
+  }
+
+  // Tabellen
+  show table: set table(stroke: none, inset: 0.75em)
+  show table.cell: it => if it.x == 0 or it.y == 0 { strong(it) } else { it }
   set table(fill: (x, y) => if y == 0 {
     jadeGrijsgroen
   } else if x == 0 { color.lighten(jadeGrijsgroen, 40%) } else if calc.rem(y, 2) == 0 {
     color.lighten(jadeGrijsgroen, 80%)
   })
 
-  set document(title: title, author: authors)
-
   doc
 }
 
-#let firda_document(title: "Firda template-document", authors: (), title_page_content: [], doc) = {
-  show: firda_template.with(title: title, authors: authors)
-  // Document preamble
-  [
-    #std.title()
+// ---------------------------------------------------------------------------
+// Tekstelementen
+// ---------------------------------------------------------------------------
 
-    Geschreven door:
-    #if type(authors) == array {
-      authors = authors.sorted()
-      for author in authors { if author != authors.last() [#author, ] else [#author] }
-    } else {
-      authors
+// Intro: Work Sans semibold, zowatZwart of leisteenGroen
+#let firda-intro(body, color: zowatZwart) = {
+  _check-kleur(color, (zowatZwart, leisteenGroen, black), "firda-intro")
+  block(below: 1.4em, text(weight: "semibold", size: 1.15em, fill: color, body))
+}
+
+// Subtitel: Work Sans light
+#let firda-subtitel(body) = block(text(weight: "light", size: 1.4em, body))
+
+// Quote in Larken met groot aanhalingsteken. Grootte ≈ 1/3 van de titelgrootte.
+// Huisstijlregel: een illustratieve quote eindigt zonder punt (? en ! mogen wel).
+// Interpunctie wordt bewust niet automatisch aangepast.
+#let firda-quote(body, attribution: none, color: leisteenGroen, size: titel-grootte / 3) = {
+  _check-kleur(color, accentkleuren, "firda-quote")
+  block(above: 1.6em, below: 1.6em, context {
+    // Aanhalingsteken ongeveer even hoog als een 'j' (met punt) in de
+    // quote-tekst; het teken zelf is ca. 0,28 em hoog.
+    let h-j = measure(text(font: kop-fonts, size: size, top-edge: "bounds", bottom-edge: "bounds", "j")).height
+    let teken-grootte = h-j / 0.28
+    let teken = pdf.artifact(block(height: h-j, below: 0.6em, place(top + left, text(
+      font: kop-fonts,
+      weight: "regular",
+      size: teken-grootte,
+      fill: color,
+      top-edge: "bounds",
+      "“",
+    ))))
+    quote(block: true, quotes: false, attribution: attribution, {
+      teken
+      text(font: kop-fonts, weight: "regular", size: size, fill: color, body)
+    })
+  })
+}
+
+// Groot getal (infographics): Larken-cijfer met bijschrift in Work Sans
+#let firda-getal(getal, bijschrift: none, color: leisteenGroen, size: titel-grootte * 1.6) = {
+  _check-kleur(color, (leisteenGroen, morgendauwBlauw, zowatZwart), "firda-getal")
+  box(stack(
+    spacing: 0.4em,
+    text(font: kop-fonts, weight: "regular", size: size, fill: color, top-edge: "cap-height", getal),
+    if bijschrift != none { text(size: 0.9em, bijschrift) },
+  ))
+}
+
+// ---------------------------------------------------------------------------
+// Opmaakelementen: diagonaal vlak, diagonale lijn, geel balkje
+// Alle schuine zijden lopen onder +60° (oplopend naar rechts), net als de
+// snede tussen 'r' en 'd' in het logo. Nooit gespiegeld.
+// ---------------------------------------------------------------------------
+#let _wortel3 = calc.sqrt(3)
+
+// Snijdt een polygoon af met de 60°-lijn x + y/√3 = c.
+// voor: true -> deel rechtsonder de lijn, false -> deel linksboven.
+#let _knip(punten, c, voor) = {
+  let f(p) = p.at(0) + p.at(1) / _wortel3 - c
+  let binnen(p) = if voor { f(p) >= 0pt } else { f(p) < 0pt }
+  let uit = ()
+  let n = punten.len()
+  for i in range(n) {
+    let p = punten.at(i)
+    let q = punten.at(calc.rem(i + 1, n))
+    if binnen(p) { uit.push(p) }
+    if binnen(p) != binnen(q) {
+      let t = f(p) / (f(p) - f(q))
+      uit.push((p.at(0) + (q.at(0) - p.at(0)) * t, p.at(1) + (q.at(1) - p.at(1)) * t))
     }
+  }
+  uit
+}
 
-    Voor het laatst gecompileerd op #datetime.today().display("[day]-[month]-[year]").
+#let _oppervlak(punten) = {
+  let n = punten.len()
+  let som = 0.0
+  for i in range(n) {
+    let (x1, y1) = punten.at(i)
+    let (x2, y2) = punten.at(calc.rem(i + 1, n))
+    som += (x1 / 1pt) * (y2 / 1pt) - (x2 / 1pt) * (y1 / 1pt)
+  }
+  calc.abs(som) / 2
+}
 
-    #title_page_content
+// Diagonaal vlak: verdeelt een pagina (of een vlak van width x height) met
+// 1 of 2 diagonalen onder 60° in 2 of 3 vlakken, van rand tot rand.
+// - snijlijnen: waar elke diagonaal de bovenrand snijdt, als ratio van de
+//   breedte (mag > 100%: dan komt de lijn binnen via de rechterrand).
+// - vullingen: per vlak (van linksboven naar rechtsonder) none (wit, ruimte
+//   voor tekst), een huisstijlkleur of een afbeelding (content).
+// - min-vlak: kleinste toegestane vlak als ratio van het totaal.
+#let firda-diagonaal-vlak(
+  snijlijnen: (85%,),
+  vullingen: (none, leisteenGroen),
+  width: auto,
+  height: auto,
+  min-vlak: 10%,
+) = {
+  assert(snijlijnen.len() in (1, 2), message: "firda-diagonaal-vlak: gebruik 1 of 2 diagonalen (maximaal 3 vlakken)")
+  assert(vullingen.len() == snijlijnen.len() + 1, message: "firda-diagonaal-vlak: geef precies één vulling per vlak")
+  let _maat(v, totaal, standaard) = if v == auto { standaard } else if type(v) == ratio {
+    totaal * (v / 100%)
+  } else if type(v) == relative { v.length.to-absolute() + totaal * (v.ratio / 100%) } else { v.to-absolute() }
+  layout(ruimte => context {
+    let b = _maat(width, ruimte.width, page.width)
+    let h = _maat(height, ruimte.height, page.height)
+    let rechthoek = ((0pt, 0pt), (b, 0pt), (b, h), (0pt, h))
+    let cs = snijlijnen.map(s => b * (s / 100%)).sorted()
+    for c in cs {
+      assert(c > 0pt and c < b + h / _wortel3, message: "firda-diagonaal-vlak: een diagonaal moet van rand tot rand lopen")
+    }
+    let vlakken = if cs.len() == 1 {
+      (_knip(rechthoek, cs.at(0), false), _knip(rechthoek, cs.at(0), true))
+    } else {
+      (
+        _knip(rechthoek, cs.at(0), false),
+        _knip(_knip(rechthoek, cs.at(0), true), cs.at(1), false),
+        _knip(rechthoek, cs.at(1), true),
+      )
+    }
+    let totaal = (b / 1pt) * (h / 1pt)
+    for v in vlakken {
+      assert(
+        v.len() >= 3 and _oppervlak(v) >= totaal * (min-vlak / 100%),
+        message: "firda-diagonaal-vlak: een vlak is te klein; verschuif de diagonalen",
+      )
+    }
+    pdf.artifact(box(width: b, height: h, {
+      for (v, vulling) in vlakken.zip(vullingen) {
+        if vulling == none { continue }
+        let fill = if type(vulling) == color { vulling } else {
+          tiling(size: (b, h), block(width: b, height: h, clip: true, {
+            set image(width: 100%, height: 100%, fit: "cover")
+            vulling
+          }))
+        }
+        place(top + left, polygon(fill: fill, ..v))
+      }
+    }))
+  })
+}
 
-    #outline()
+// Diagonale lijn onder +60° (decoratief). Op wit: jadeGrijsgroen,
+// leisteenGroen, keiGrijs, morgendauwBlauw of levendigGeel. Op een gekleurde
+// achtergrond: alleen levendigGeel of wit. Nooit zowatZwart, nooit over tekst
+// en nooit precies op de rand tussen twee vlakken.
+#let firda-diagonale-lijn(lengte: 4cm, color: jadeGrijsgroen, dikte: 3pt, achtergrond: white) = {
+  let toegestaan = if achtergrond == white or achtergrond == wit {
+    (jadeGrijsgroen, leisteenGroen, keiGrijs, morgendauwBlauw, levendigGeel)
+  } else {
+    (levendigGeel, white, wit)
+  }
+  _check-kleur(color, toegestaan, "firda-diagonale-lijn")
+  let dx = lengte / 2 // cos 60°
+  let dy = lengte * _wortel3 / 2 // sin 60°
+  pdf.artifact(box(width: dx, height: dy, line(start: (0pt, dy), end: (dx, 0pt), stroke: (paint: color, thickness: dikte, cap: "butt"))))
+}
+
+// Geel balkje: accent in levendigGeel met een boodschap (body is verplicht).
+// Altijd horizontaal, één schuine zijde van 60°, de andere kant loopt door
+// tot de papierrand (links of rechts, side: left/right). Tekst: Work Sans
+// Medium in zowatZwart; de hoogte past zich aan de tekst aan.
+#let firda-balkje(body, side: right, inset: 0.6em) = {
+  assert(side == left or side == right, message: "firda-balkje: side moet left of right zijn")
+  assert(body != none and body != [], message: "firda-balkje: een balkje is nooit leeg")
+  block(width: 100%, above: 1.4em, below: 1.4em, layout(ruimte => context {
+    let links = here().position().x // afstand van papierrand tot dit blok
+    let rechts = page.width - links - ruimte.width
+    let tekst = text(font: tekst-fonts, weight: "medium", fill: zowatZwart, body)
+    let max-b = ruimte.width * 0.8
+    let tb = calc.min(measure(tekst).width, max-b)
+    let th = measure(block(width: tb, tekst)).height
+    let h = th + 2 * inset
+    let s = h / _wortel3 // horizontale verschuiving van de 60°-zijde
+    let vorm = if side == right {
+      let x0 = ruimte.width - tb - 2 * inset - s // onderhoek van de schuine zijde
+      ((x0, h), (x0 + s, 0pt), (ruimte.width + rechts, 0pt), (ruimte.width + rechts, h))
+    } else {
+      let x1 = tb + 2 * inset // onderhoek van de schuine zijde
+      ((-links, 0pt), (x1 + s, 0pt), (x1, h), (-links, h))
+    }
+    let tekst-x = if side == right { ruimte.width - tb - inset } else { inset }
+    block(height: h, width: 100%, {
+      place(top + left, pdf.artifact(polygon(fill: levendigGeel, ..vorm)))
+      place(top + left, dx: tekst-x, dy: inset, block(width: tb, tekst))
+    })
+  }))
+}
+
+// ---------------------------------------------------------------------------
+// Varianten
+// ---------------------------------------------------------------------------
+#let _datum-tekst(date) = {
+  let d = if date == none or date == auto { datetime.today() } else { date }
+  d.display("[day]-[month]-[year]")
+}
+
+#let _auteurs(authors) = if type(authors) == array {
+  authors.sorted().join(", ")
+} else { authors }
+
+// Document met titelpagina (optioneel als cover met diagonaal vlak),
+// auteurs, datum en inhoudsopgave.
+// - date: none = vandaag, of een vaste datetime(...)
+// - cover: true geeft een titelpagina met diagonaal vlak (cover-fill)
+// - cover-balkje: optionele boodschap in een geel balkje op de cover
+// Overige named args gaan door naar firda-template.
+#let firda-document(
+  title: "Firda template-document",
+  subtitle: none,
+  authors: (),
+  date: none,
+  title-page-content: [],
+  cover: false,
+  cover-fill: leisteenGroen,
+  cover-snijlijn: 95%,
+  cover-balkje: none,
+  outline: true,
+  ..opties,
+  doc,
+) = {
+  show: firda-template.with(
+    title: title,
+    authors: authors,
+    date: if date == none { auto } else { date },
+    ..opties,
+  )
+
+  let titelblok = [
+    #std.title()
+    #if subtitle != none { firda-subtitel(subtitle) }
+    #v(1em)
+    #if authors != () [Geschreven door: #_auteurs(authors) \ ]
+    Voor het laatst gecompileerd op #_datum-tekst(date).
+
+    #title-page-content
   ]
-  // The document content
+
+  if cover {
+    page(
+      background: firda-diagonaal-vlak(snijlijnen: (cover-snijlijn,), vullingen: (none, cover-fill)),
+      numbering: none,
+      {
+        v(18%)
+        block(width: 62%, titelblok)
+        if cover-balkje != none {
+          v(1fr)
+          firda-balkje(cover-balkje, side: right)
+          v(10%)
+        }
+      },
+    )
+  } else {
+    titelblok
+  }
+
+  if outline { std.outline() }
   doc
 }
+
+// Opdrachtbriefing voor studenten: zakelijk, compact, met een tabel met
+// opdrachtgegevens bovenaan.
+// - gegevens: dictionary, bv. (Leerlevel: "3", Inleverdatum: "...")
+#let firda-briefing(
+  title: "Opdrachtbriefing",
+  subtitle: "Opdrachtbriefing",
+  gegevens: (:),
+  authors: (),
+  date: none,
+  ..opties,
+  doc,
+) = {
+  show: firda-template.with(
+    title: title,
+    authors: authors,
+    date: if date == none { auto } else { date },
+    pagebreak-h1: false,
+    ..opties,
+  )
+  std.title()
+  firda-subtitel(subtitle)
+  v(0.5em)
+  if gegevens.len() > 0 {
+    table(
+      columns: (auto, 1fr),
+      table.header[Opdrachtgegevens][],
+      ..gegevens.pairs().map(((k, v)) => (k, v)).flatten(),
+    )
+  }
+  doc
+}
+
+// Docentblad: zelfde basis, duidelijk gemarkeerd als alleen voor docenten
+// (verticale band op elke pagina + label onder de titel).
+#let firda-docentblad(
+  title: "Docentblad",
+  authors: (),
+  date: none,
+  label: "Docentblad – alleen voor docenten",
+  ..opties,
+  doc,
+) = {
+  show: firda-template.with(
+    title: title,
+    authors: authors,
+    date: if date == none { auto } else { date },
+    pagebreak-h1: false,
+    ..opties,
+  )
+  set page(background: context place(
+    right + top,
+    pdf.artifact(block(width: 1.1cm, height: page.height, fill: leisteenGroen, align(center + horizon, rotate(
+      -90deg,
+      reflow: true,
+      text(fill: white, weight: "semibold", size: 9pt, tracking: 0.08em, upper(label)),
+    )))),
+  ))
+  std.title()
+  block(fill: color.lighten(levendigGeel, 60%), inset: 0.6em, width: 100%, text(weight: "semibold", label))
+  doc
+}
+
+// ---------------------------------------------------------------------------
+// Deprecated aliassen (0.1.x); gebruik de kebab-case namen
+// ---------------------------------------------------------------------------
+#let firda_template = firda-template
+#let firda_document(title: "Firda template-document", authors: (), title_page_content: [], ..opties, doc) = firda-document(
+  title: title,
+  authors: authors,
+  title-page-content: title_page_content,
+  ..opties,
+  doc,
+)
