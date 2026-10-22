@@ -4,7 +4,7 @@ out/*
 *.pdf
 
 # Eigen (gelicenseerde) fonts, zoals Larken: nooit committen
-fonts/
+/fonts/
 
 # Editors / OS
 .vscode
