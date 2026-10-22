@@ -1,7 +1,7 @@
 # firda-template
 
 Typst-package met de Firda-huisstijl voor documenten van de opleiding Software Developer.
-Package: `@local/firda-template:0.2.1` (versie staat in `typst.toml`).
+Package: `@local/firda-template:0.2.2` (versie staat in `typst.toml`).
 Huisstijlregels en hoe de template ze toepast: [`docs/huisstijl.md`](docs/huisstijl.md).
 
 Auteur: Sven Imholz
@@ -54,15 +54,15 @@ Eerste keer in deze map? Dan vraagt mise om de config te vertrouwen (`mise trust
 ## Gebruik
 
 ```typst
-#import "@local/firda-template:0.2.1" as template
+#import "@local/firda-template:0.2.2" as template
 
 #show: template.firda-document.with(
   title: "Mijn document",
-  subtitle: "Ondertitel",
+  subtitle: "Ondertitel",  // op de cover in het gele balkje
   authors: ("Sven Imholz",),
   date: none,          // vandaag; of datetime(year: 2026, month: 10, day: 22)
   cover: true,         // titelpagina met diagonaal vlak en groot logo
-  cover-balkje: [Typst-tooling Firda], // optioneel; positie: cover-balkje-dy (92%)
+  cover-balkje: [Typst-tooling Firda], // balkjetekst als er geen subtitle is; positie: cover-balkje-dy (92%)
 )
 
 = Inleiding
@@ -73,8 +73,8 @@ Eerste keer in deze map? Dan vraagt mise om de config te vertrouwen (`mise trust
 
 | Functie | Wat |
 |---|---|
-| `firda-template` | Basis-show-regel: fonts, kleuren, koppen, tabellen, logo. Parameters: `font-size` (11pt), `lang` ("nl"), `heading-numbering` ("1."), `pagebreak-h1` (true), `title-size`, `heading1-size`, `subheading-color`, `paper` ("a4"), `date` |
-| `firda-document` | Titelpagina (optioneel cover), auteurs, datum, inhoudsopgave |
+| `firda-template` | Basis-show-regel: fonts, kleuren, koppen, tabellen, logo. Parameters: `font-size` (11pt), `lang` ("nl"), `heading-numbering` ("1."), `pagebreak-h1` (true), `title-size`, `heading1-size`, `subheading-color`, `paper` ("a4"), `date`, `paginanummer-driehoek` (true), `paginanummer-breedte` (1.7cm) |
+| `firda-document` | Titelpagina (optioneel cover; `subtitle` staat dan in het gele balkje), auteurs, datum, inhoudsopgave |
 | `firda-briefing` | Opdrachtbriefing voor studenten met tabel `gegevens: (Leerlevel: "3", ...)` |
 | `firda-docentblad` | Docentblad, op elke pagina gemarkeerd als alleen voor docenten |
 | `firda-intro`, `firda-subtitel`, `firda-quote`, `firda-getal` | Typografische elementen |
@@ -87,14 +87,14 @@ Zie `voorbeeld.typ` en `voorbeelden/` voor alle elementen.
 
 | Repo | Versie |
 |---|---|
-| [jaarplanning](https://github.com/Firda-Sneek/jaarplanning) | `0.2.1` |
-| [projectopdrachtgenerator](https://github.com/Firda-Sneek/projectopdrachtgenerator) | `0.2.1` |
-| [projectdocumentatie](https://github.com/Firda-Sneek/projectdocumentatie) | `0.2.1` |
+| [jaarplanning](https://github.com/Firda-Sneek/jaarplanning) | `0.2.2` |
+| [projectopdrachtgenerator](https://github.com/Firda-Sneek/projectopdrachtgenerator) | `0.2.2` |
+| [projectdocumentatie](https://github.com/Firda-Sneek/projectdocumentatie) | `0.2.2` |
 
 ## Nieuwe versie
 
 1. Verhoog `version` in `typst.toml`.
-2. Tag de release met dezelfde versie, bijvoorbeeld `git tag v0.2.1 <sha> && git push origin v0.2.1`.
+2. Tag de release met dezelfde versie, bijvoorbeeld `git tag v0.2.2 <sha> && git push origin v0.2.2`.
 3. Vul [`CHANGELOG.md`](CHANGELOG.md) aan.
 4. Werk de imports in de consumers bij (`@local/firda-template:<versie>`) en deze tabel.
 

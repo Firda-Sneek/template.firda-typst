@@ -100,9 +100,10 @@ Alle schuine lijnen lopen onder **+60°** (oplopend naar rechts), afgeleid van d
 - De logopositie (linksboven) is het eerste richtpunt. Het witte vlak linksboven is voor titel en tekst.
 - `snijlijnen`: waar elke diagonaal de bovenrand snijdt, als percentage van de breedte (boven 100% komt de lijn binnen via de rechterrand).
 - Standaard voor de hele pagina (als `page(background: ...)`), of met `width`/`height` voor een kleiner vlak.
-- Cover: `firda-document(cover: true, cover-fill: leisteenGroen, cover-snijlijn: 110%, cover-balkje: [..])`.
+- Cover: `firda-document(cover: true, subtitle: [..], cover-fill: leisteenGroen, cover-snijlijn: 110%)`.
   - Het logo staat op de cover groot (`cover-logo-width`, standaard 35% van de paginabreedte voor het woordmerk), met de 60°-driehoek mee geschaald. Op de andere pagina's blijft het logo klein.
   - De titel staat op `cover-title-dy` (standaard 25% van de paginahoogte), tussen de logodriehoek en de diagonaal. De template rekent de inspringing uit de geometrie: het titelblok houdt minstens `cover-title-gap` (standaard 1,25 × de titelgrootte) horizontale afstand tot de 60°-zijde van de driehoek en tot de diagonaal, ook als je `cover-logo-width` verandert.
+  - De subtitel staat op de cover in het gele balkje, niet onder de titel. Zonder subtitel komt `cover-balkje` in het balkje; is dat ook leeg, dan vervalt het balkje (een balkje is nooit leeg). Een lange subtitel loopt door op meer regels (`max-width` 80%). Zonder cover staat de subtitel gewoon onder de titel (Work Sans light).
   - Het gele balkje staat op `cover-balkje-dy` (standaard 92% van de paginahoogte, toegestaan 50–95%). De onderkant blijft altijd minstens 1 cm boven de papierrand.
   - Heel lange woorden in de titel kunnen niet afbreken; controleer dan visueel.
 
@@ -123,6 +124,15 @@ Alle schuine lijnen lopen onder **+60°** (oplopend naar rechts), afgeleid van d
 - Komt binnen vanaf de linker- of rechterrand (`side: left | right`), nooit van boven of onder.
 - De hoogte past zich aan de tekst aan. Tekst in Work Sans Medium, zowat zwart (contrast 7,3:1).
 
+### Paginanummer: driehoek rechtsonder
+
+- Op elke pagina behalve de cover staat rechtsonder een driehoek in leisteen groen, tegen de onder- en rechterrand (aflopend). De schuine zijde loopt van linksonder naar rechtsboven onder +60°, net als de andere diagonalen: smal en hoog (hoogte = breedte × √3).
+- Het paginanummer (`n`, zonder totaal) staat in wit Work Sans SemiBold in het brede onderste deel, ruim van de schuine zijde. Contrast wit op leisteen groen: 7,8:1.
+- Instellen in `firda-template` (en dus ook `firda-document`, `firda-briefing`, `firda-docentblad`): `paginanummer-breedte` (standaard 1,7 cm, toegestaan 1–3 cm; de tekstgrootte schaalt mee, 11pt bij 1,7 cm) en `paginanummer-driehoek: false` om hem uit te zetten (dan een gewoon nummer rechtsonder).
+- Bij de standaard is de driehoek 2,94 cm hoog en 1,7 cm breed, dus kleiner dan de marges van 3 cm: tekst, tabellen, voetnoten en balkjes raken hem niet. Kies je een grotere breedte of kleinere marges, controleer dat dan.
+- Op het docentblad valt de driehoek samen met de verticale band.
+- Decoratief: driehoek en nummer zijn als artifact (paginering) gemarkeerd.
+
 ## Formaat en parameters
 
 A4 is het uitgangspunt (`paper: "a4"`, marges 3 cm). Er is geen formeel grid. Tekstgroottes zijn niet vastgelegd; de standaard is:
@@ -135,6 +145,8 @@ A4 is het uitgangspunt (`paper: "a4"`, marges 3 cm). Er is geen formeel grid. Te
 | `heading-numbering` | `"1."` |
 | `pagebreak-h1` | `true` |
 | `lang` | `"nl"` |
+| `paginanummer-driehoek` | `true` |
+| `paginanummer-breedte` | `1.7cm` |
 | `date` | `auto`; in `firda-document`: `none` = vandaag, of een vaste `datetime(...)` |
 
 ## Toegankelijkheid

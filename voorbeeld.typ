@@ -1,17 +1,18 @@
-// Voorbeeld- en testdocument voor de firda-template (huisstijl 0.2.1).
+// Voorbeeld- en testdocument voor de firda-template (huisstijl 0.2.2).
 // Importeert de template direct uit deze repo, zodat `mise run watch`
 // wijzigingen in template.typ meteen laat zien.
-// In een ander project: #import "@local/firda-template:0.2.1" as template
+// In een ander project: #import "@local/firda-template:0.2.2" as template
 // Auteur: Sven Imholz
 #import "/template.typ" as template: leisteenGroen, morgendauwBlauw, keiGrijs, levendigGeel
 
 #show: template.firda-document.with(
   title: "Voorbeelddocument Firda-template",
-  subtitle: "Huisstijl in Typst",
+  subtitle: "Huisstijl in Typst", // op de cover in het gele balkje
   authors: ("Sven Imholz",),
   date: datetime(year: 2026, month: 10, day: 22), // vaste datum; laat weg voor vandaag
   cover: true,
-  cover-balkje: [Typst-tooling Firda],
+  // cover-balkje: [Typst-tooling Firda], // balkjetekst als er geen subtitle is
+  // paginanummer-breedte: 1.7cm, // driehoek rechtsonder met paginanummer
 )
 
 = Typografie

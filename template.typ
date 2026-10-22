@@ -92,6 +92,36 @@
 #let firda-logo-met-driehoek = _logo-met-driehoek()
 #let firda_logo_met_driehoek = firda-logo-met-driehoek // deprecated alias
 
+// Paginanummer in een donkere driehoek rechtsonder, tegen de onder- en
+// rechterrand (aflopend). De schuine zijde staat onder +60° zoals de andere
+// diagonalen: breedte b, hoogte b·√3. Het nummer (wit, Work Sans semibold)
+// staat in het brede onderste deel, met minstens ca. 0,4·b tot de schuine
+// rand. Decoratief: driehoek en nummer zijn een PDF-artifact (paginering).
+// Standaard b = 1,7 cm: hoogte 2,94 cm, dus kleiner dan de onder- en
+// rechtermarge (3 cm). Tekst, tabellen, voetnoten en een aflopend balkje
+// blijven daardoor altijd vrij van de driehoek.
+#let _paginanummer-driehoek(b, fonts) = context {
+  // Geplaatst t.o.v. de hoek rechtsonder (werkt ook bij flipped: true en
+  // height: auto), niet via page.width/page.height.
+  let h = b * calc.sqrt(3)
+  let schaal = b / 1.7cm
+  let nr = text(
+    font: fonts,
+    weight: "semibold",
+    size: 11pt * schaal,
+    fill: wit,
+    top-edge: "cap-height",
+    bottom-edge: "baseline",
+    counter(page).display("1"),
+  )
+  let w = measure(nr).width
+  // midden van het nummer op 0,32·b van de rechterrand, basislijn op 0,3·b
+  pdf.artifact({
+    place(bottom + right, polygon(fill: leisteenGroen, (0pt, h), (b, h), (b, 0pt)))
+    place(bottom + right, dx: -(0.32 * b - w / 2), dy: -0.3 * b, nr)
+  })
+}
+
 // ---------------------------------------------------------------------------
 // Basis-template
 // ---------------------------------------------------------------------------
@@ -109,9 +139,15 @@
   date: auto,
   larken: auto,
   system-fonts: auto,
+  paginanummer-driehoek: true,
+  paginanummer-breedte: 1.7cm,
   doc,
 ) = {
   _check-kleur(subheading-color, accentkleuren, "subheading-color")
+  assert(
+    paginanummer-breedte >= 1cm and paginanummer-breedte <= 3cm,
+    message: "firda-template: paginanummer-breedte moet tussen 1cm en 3cm liggen",
+  )
   let fl = _font-lijsten(larken: larken, system-fonts: system-fonts)
   let kop-fonts = fl.kop
   let tekst-fonts = fl.tekst
@@ -122,8 +158,9 @@
     fill: white,
     margin: margin,
     header: place(left + top, float: true, dx: -margin, firda-logo-met-driehoek),
-    numbering: "1/1",
-    number-align: end,
+    numbering: "1",
+    footer: if paginanummer-driehoek { none } else { auto },
+    foreground: if paginanummer-driehoek { _paginanummer-driehoek(paginanummer-breedte, tekst-fonts) },
   )
   set text(fill: zowatZwart, size: font-size, font: tekst-fonts, lang: lang)
   set par(leading: 0.7em, spacing: 1.2em)
@@ -424,7 +461,8 @@
 // auteurs, datum en inhoudsopgave.
 // - date: none = vandaag, of een vaste datetime(...)
 // - cover: true geeft een titelpagina met diagonaal vlak (cover-fill)
-// - cover-balkje: optionele boodschap in een geel balkje op de cover
+// - subtitle: staat op de cover in het gele balkje (zonder cover onder de titel)
+// - cover-balkje: tekst voor het balkje als er geen subtitle is (anders geen balkje)
 // - cover-balkje-dy: bovenkant van het balkje, als deel van de paginahoogte
 //   (standaard 92%; toegestaan 50%-95%). De onderkant blijft altijd minstens
 //   1 cm boven de papierrand; zo nodig schuift het balkje iets omhoog.
@@ -459,10 +497,13 @@
     ..opties,
   )
 
+  // Op de cover staat de subtitel in het gele balkje (niet onder de titel);
+  // zonder subtitel valt het balkje terug op cover-balkje, of vervalt.
+  let balkje-tekst = if subtitle != none and subtitle != [] and subtitle != "" { subtitle } else { cover-balkje }
   let titelblok = [
     #std.title()
-    #if subtitle != none { firda-subtitel(subtitle) }
-    #v(1em)
+    #if subtitle != none and not cover { firda-subtitel(subtitle) }
+    #v(if cover { 0.25em } else { 1em })
     #if authors != () [Geschreven door: #_auteurs(authors) \ ]
     Voor het laatst gecompileerd op #_datum-tekst(date).
 
@@ -482,6 +523,7 @@
       },
       header: none,
       numbering: none,
+      foreground: none,
       context {
         // posities relatief aan de pagina; de inhoud begint op de bovenmarge
         // Titelblok vrij van de logodriehoek en de diagonaal, berekend uit de
@@ -501,8 +543,8 @@
         let h = measure(block(width: breedte, titelblok)).height
         breedte = calc.min(breedte, c - (y0 + h) / _wortel3 - gap - x-links)
         place(top + left, dx: x-links - margin, dy: y0 - margin, block(width: breedte, titelblok))
-        if cover-balkje != none {
-          let balkje = firda-balkje(cover-balkje, side: right)
+        if balkje-tekst != none and balkje-tekst != [] and balkje-tekst != "" {
+          let balkje = firda-balkje(balkje-tekst, side: right)
           let h = measure(block(width: page.width - 2 * margin, balkje)).height
           // bovenkant volgens cover-balkje-dy, maar onderkant minstens 1 cm boven de papierrand
           let top-y = calc.min(page.height * (cover-balkje-dy / 100%), page.height - 1cm - h)
