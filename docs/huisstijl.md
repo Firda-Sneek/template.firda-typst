@@ -80,9 +80,9 @@ Een Typst-package kan zelf geen fonts registreren. Daarom geven de mise-tasks `-
 | Element | Functie | Regels |
 |---|---|---|
 | Titel | `#title()` | Larken regular, zowat zwart, `title-size` (standaard 36pt) |
-| Hoofdkop | `= Kop` | Larken regular, zowat zwart, `heading1-size` (24pt), groot Larken-hoofdstuknummer in leisteen groen; pagebreak ervoor (`pagebreak-h1`) |
+| Hoofdkop | `= Kop` | Larken regular, zowat zwart, `heading1-size` (24pt), groot Larken-hoofdstuknummer (1,6× de kopgrootte) in leisteen groen naast de koptekst, op dezelfde basislijn; een lange kop loopt door in de tekstkolom naast het nummer. Pagebreak ervoor (`pagebreak-h1`) |
 | Tussenkopje | `== Kop` | Work Sans semibold in `subheading-color` |
-| Inhoudsopgave | `#outline()` | Hoofdstukken met grote Larken-cijfers |
+| Inhoudsopgave | `#outline()` | Hoofdstukken met grote Larken-cijfers in een vaste nummerkolom; kopjes zonder nummer lijnen uit met de tekst |
 | Intro | `firda-intro[...]` | Work Sans semibold, zowat zwart of leisteen groen |
 | Subtitel | `firda-subtitel[...]` | Work Sans light |
 | Quote | `firda-quote[...]` | Larken, ca. 1/3 van de titelgrootte (standaard 12pt), leisteen groen/morgendauw blauw/kei grijs; groot “-teken in Larken, ongeveer zo hoog als een 'j' met punt. Een illustratieve quote eindigt zonder punt (? en ! mogen wel); de template past interpunctie niet automatisch aan |

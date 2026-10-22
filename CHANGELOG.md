@@ -9,6 +9,7 @@ Versies van `@local/firda-template`. Tag elke versie als `v<versie>`.
 - **Balkje:** `max-width` (standaard 80%); langere tekst loopt door op meer regels, de breedte past zich aan de tekst aan.
 - **Titelruimte:** het titelblok houdt `cover-title-gap` (standaard 1,25 × titelgrootte) horizontale afstand tot de 60°-zijde van de logodriehoek en tot de diagonaal, berekend uit de geometrie (werkt voor elke `cover-logo-width`).
 - **Fonts opt-in, geen warnings:** Larken alleen met `--input firda-larken=true` of `larken: true`; Constantia/Segoe UI alleen met `--input firda-systeemfonts=true` of `system-fonts: true`. De mise-tasks geven de inputs automatisch mee (Larken gevonden door `mise run install` of `FIRDA_LARKEN=1`; systeemfonts op Windows of `FIRDA_SYSTEEMFONTS=1`).
+- **Hoofdstuknummer naast de kop:** het grote Larken-nummer staat nu naast de koptekst (zelfde basislijn) in plaats van erboven; lange koppen lopen door in de tekstkolom, geen overlap meer. De inhoudsopgave gebruikt een vaste nummerkolom.
 - Docs (`docs/huisstijl.md`) en README bijgewerkt; dit changelog toegevoegd.
 
 ## 0.2.0

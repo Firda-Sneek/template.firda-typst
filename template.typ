@@ -134,15 +134,34 @@
   show std.title: set block(below: 1em)
 
   // Hoofdkop (niveau 1): Larken regular, zowatZwart, met groot hoofdstuknummer
+  // in leisteen groen NAAST de koptekst. Het nummer staat in een eigen kolom;
+  // een lange kop loopt door in de tekstkolom. De eerste regel van de kop staat
+  // op dezelfde basislijn als het nummer. Het nummer hoort bij de kop (H1-tag).
   show heading.where(level: 1): it => {
     if pagebreak-h1 { pagebreak(weak: true) }
     set text(font: kop-fonts, weight: "regular", fill: zowatZwart)
-    block(above: 1.5em, below: 1em, sticky: true, {
+    set par(justify: false)
+    let kop = text(size: heading1-size, top-edge: "cap-height", it.body)
+    block(above: 1.5em, below: 1em, sticky: true, width: 100%, {
       if it.numbering != none and type(it.numbering) == str {
-        let nr = counter(heading).display(it.numbering).trim(".", at: end)
-        block(below: 0.3em, text(size: heading1-size * 2.2, fill: leisteenGroen, nr))
+        context {
+          let nr = counter(heading).display(it.numbering).trim(".", at: end)
+          let nr-grootte = heading1-size * 1.6
+          let hoogte(grootte) = measure(text(size: grootte, top-edge: "cap-height", bottom-edge: "baseline", "H")).height
+          // Kapitaalhoogte van nummer en kop verschillen; schuif de kop omlaag
+          // zodat beide basislijnen gelijk liggen.
+          let verschil = hoogte(nr-grootte) - hoogte(heading1-size)
+          grid(
+            columns: (auto, 1fr),
+            column-gutter: 0.4em,
+            align: top + left,
+            text(size: nr-grootte, fill: leisteenGroen, top-edge: "cap-height", bottom-edge: "baseline", nr),
+            pad(top: verschil, kop),
+          )
+        }
+      } else {
+        kop
       }
-      text(size: heading1-size, it.body)
     })
   }
 
@@ -156,13 +175,30 @@
   }
 
   // Inhoudsopgave: hoofdstukken met grote Larken-cijfers
+  // Vaste nummerkolom (breed genoeg voor twee cijfers), tekst op de basislijn
+  // van het nummer; kopjes zonder nummer lijnen uit met de tekstkolom.
   show outline.entry.where(level: 1): it => {
     set block(above: 1.1em)
-    let prefix = it.prefix()
-    let nr = if prefix == none { none } else {
-      text(font: kop-fonts, weight: "regular", size: 1.8em, fill: leisteenGroen, prefix)
+    let el = it.element
+    let genummerd = el.func() == heading and el.numbering != none and type(el.numbering) == str
+    let nr-stijl = (font: kop-fonts, weight: "regular", fill: leisteenGroen, top-edge: "cap-height", bottom-edge: "baseline")
+    context {
+      let nr-grootte = 1.8em.to-absolute()
+      let hoogte(..opts) = measure(text(top-edge: "cap-height", bottom-edge: "baseline", ..opts, "H")).height
+      let verschil = hoogte(..nr-stijl, size: nr-grootte) - hoogte(weight: "semibold")
+      let kolom = measure(text(..nr-stijl, size: nr-grootte, "00")).width
+      let nr = if genummerd {
+        let n = numbering(el.numbering, ..counter(heading).at(el.location())).trim(".", at: end)
+        text(..nr-stijl, size: nr-grootte, n)
+      }
+      link(el.location(), grid(
+        columns: (kolom, 1fr),
+        column-gutter: 0.4em,
+        align: top + left,
+        nr,
+        pad(top: if genummerd { verschil } else { 0pt }, text(weight: "semibold", top-edge: "cap-height", it.inner())),
+      ))
     }
-    link(it.element.location(), it.indented(nr, text(weight: "semibold", it.inner())))
   }
 
   _fonts.update(fl)
