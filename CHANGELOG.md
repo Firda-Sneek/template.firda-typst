@@ -2,6 +2,12 @@
 
 Versies van `@local/firda-template`. Tag elke versie als `v<versie>`.
 
+## 0.2.2
+
+- **Paginanummer in een driehoek rechtsonder:** op elke pagina (behalve de cover) een leisteen groene driehoek tegen de onder- en rechterrand, schuine zijde onder +60° (breedte `paginanummer-breedte`, standaard 1,7 cm; hoogte = breedte × √3 ≈ 2,94 cm). Het nummer staat in wit Work Sans SemiBold (11pt bij 1,7 cm, schaalt mee) als `n` in plaats van `n/N` in de tekst. Uitzetten met `paginanummer-driehoek: false` (dan weer een nummer rechtsonder in de voettekst). De driehoek blijft binnen de marges van 3 cm en is een PDF-artifact.
+- **Subtitel in het gele balkje:** op de cover staat `subtitle` in het gele balkje (op `cover-balkje-dy`) in plaats van als regel onder de titel. Zonder subtitel toont het balkje `cover-balkje`; is dat ook leeg, dan is er geen balkje. Zonder cover blijft de subtitel onder de titel staan.
+- Docs, README en voorbeeld bijgewerkt.
+
 ## 0.2.1
 
 - **Cover:** groot Firda-logo (`cover-logo-width`, standaard 35% van de paginabreedte) met meegeschaalde jade driehoek, nu in de achtergrond zodat niets wordt afgesneden.
