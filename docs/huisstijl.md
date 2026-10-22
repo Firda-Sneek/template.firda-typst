@@ -80,7 +80,11 @@ Alle schuine lijnen lopen onder **+60°** (oplopend naar rechts), afgeleid van d
 - De logopositie (linksboven) is het eerste richtpunt. Het witte vlak linksboven is voor titel en tekst.
 - `snijlijnen`: waar elke diagonaal de bovenrand snijdt, als percentage van de breedte (boven 100% komt de lijn binnen via de rechterrand).
 - Standaard voor de hele pagina (als `page(background: ...)`), of met `width`/`height` voor een kleiner vlak.
-- Cover: `firda-document(cover: true, cover-fill: leisteenGroen, cover-snijlijn: 95%, cover-balkje: [..])`.
+- Cover: `firda-document(cover: true, cover-fill: leisteenGroen, cover-snijlijn: 110%, cover-balkje: [..])`.
+  - Het logo staat op de cover groot (`cover-logo-width`, standaard 35% van de paginabreedte voor het woordmerk), met de 60°-driehoek mee geschaald. Op de andere pagina's blijft het logo klein.
+  - De titel staat op `cover-title-dy` (standaard 25% van de paginahoogte), tussen de logodriehoek en de diagonaal.
+  - Het gele balkje staat op `cover-balkje-dy` (standaard 89% van de paginahoogte, toegestaan 50–92%).
+  - Bij een ander logoformaat of een andere snijlijn: controleer dat de titel de driehoek en de diagonaal niet raakt.
 
 ### Diagonale lijn: `firda-diagonale-lijn(...)`
 
@@ -90,8 +94,10 @@ Alle schuine lijnen lopen onder **+60°** (oplopend naar rechts), afgeleid van d
 - Nooit precies over de rand tussen twee vlakken.
 - Plaats hem met `place(...)`. De functie levert alleen de lijn.
 
-### Geel balkje: `firda-balkje(body, side: right)`
+### Geel balkje: `firda-balkje(body, side: right, max-width: 80%)`
 
+- De breedte past zich automatisch aan: tekstbreedte + `inset` (0,6em) aan beide kanten, plus de schuine 60°-zijde aan de binnenkant, plus de doorloop tot de papierrand.
+- Is de tekst breder dan `max-width` (relatief aan de tekstbreedte van de pagina), dan loopt hij door op meer regels en wordt het balkje hoger.
 - Accent in levendig geel dat altijd een boodschap draagt; `body` is verplicht en mag niet leeg zijn.
 - Altijd horizontaal, met precies één schuine zijde van 60°. De andere kant loopt door tot de papierrand.
 - Komt binnen vanaf de linker- of rechterrand (`side: left | right`), nooit van boven of onder.

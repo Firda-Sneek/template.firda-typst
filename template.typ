@@ -44,19 +44,28 @@
 #let firda_logo = firda-logo // deprecated alias
 
 // De driehoek achter het logo heeft een schuine zijde van 60° (zoals de
-// snede tussen de 'r' en de 'd' in het logo).
-#let firda-logo-met-driehoek = box(
-  [
-    #place(
-      top + left,
-      layout(size => [
-        #let (height, width) = measure([#firda-logo], ..size)
-        #pdf.artifact(polygon(fill: jadeGrijsgroen, (0pt, 0pt), ((width * 0.7055), 0pt), (0pt, width * 1.222)))
-      ]),
-    )
-    #firda-logo
-  ],
-)
+// snede tussen de 'r' en de 'd' in het logo). De driehoek schaalt mee met
+// de breedte van het logo, dus de hoek blijft 60°.
+// width: breedte van het logobestand (auto = passend in de header). Het
+// woordmerk zelf is ca. 75% van die breedte.
+#let _logo-met-driehoek(width: auto) = {
+  let logo = if width == auto { firda-logo } else {
+    image("./assets/Firda_Logo_Groen_RGB.svg", alt: "Logo van Firda", width: width)
+  }
+  box(
+    [
+      #place(
+        top + left,
+        layout(size => [
+          #let (height, width) = measure([#logo], ..size)
+          #pdf.artifact(polygon(fill: jadeGrijsgroen, (0pt, 0pt), ((width * 0.7055), 0pt), (0pt, width * 1.222)))
+        ]),
+      )
+      #logo
+    ],
+  )
+}
+#let firda-logo-met-driehoek = _logo-met-driehoek()
 #let firda_logo_met_driehoek = firda-logo-met-driehoek // deprecated alias
 
 // ---------------------------------------------------------------------------
@@ -302,14 +311,16 @@
 // Altijd horizontaal, één schuine zijde van 60°, de andere kant loopt door
 // tot de papierrand (links of rechts, side: left/right). Tekst: Work Sans
 // Medium in zowatZwart; de hoogte past zich aan de tekst aan.
-#let firda-balkje(body, side: right, inset: 0.6em) = {
+// - max-width: maximale tekstbreedte (relatief aan de tekstbreedte van de
+//   pagina); langere tekst loopt door op een volgende regel.
+#let firda-balkje(body, side: right, inset: 0.6em, max-width: 80%) = {
   assert(side == left or side == right, message: "firda-balkje: side moet left of right zijn")
   assert(body != none and body != [], message: "firda-balkje: een balkje is nooit leeg")
   block(width: 100%, above: 1.4em, below: 1.4em, layout(ruimte => context {
     let links = here().position().x // afstand van papierrand tot dit blok
     let rechts = page.width - links - ruimte.width
     let tekst = text(font: tekst-fonts, weight: "medium", fill: zowatZwart, body)
-    let max-b = ruimte.width * 0.8
+    let max-b = ruimte.width * (max-width / 100%)
     let tb = calc.min(measure(tekst).width, max-b)
     let th = measure(block(width: tb, tekst)).height
     let h = th + 2 * inset
@@ -346,6 +357,11 @@
 // - date: none = vandaag, of een vaste datetime(...)
 // - cover: true geeft een titelpagina met diagonaal vlak (cover-fill)
 // - cover-balkje: optionele boodschap in een geel balkje op de cover
+// - cover-balkje-dy: bovenkant van het balkje, als deel van de paginahoogte
+//   (standaard 89%; toegestaan 50%-92%, zodat het boven de onderrand blijft)
+// - cover-logo-width: breedte van het woordmerk op de cover, als deel van de
+//   paginabreedte (standaard 35%; andere pagina's houden het kleine logo)
+// - cover-title-dy: bovenkant van het titelblok, als deel van de paginahoogte
 // Overige named args gaan door naar firda-template.
 #let firda-document(
   title: "Firda template-document",
@@ -355,8 +371,11 @@
   title-page-content: [],
   cover: false,
   cover-fill: leisteenGroen,
-  cover-snijlijn: 95%,
+  cover-snijlijn: 110%,
   cover-balkje: none,
+  cover-balkje-dy: 89%,
+  cover-logo-width: 35%,
+  cover-title-dy: 25%,
   outline: true,
   ..opties,
   doc,
@@ -379,16 +398,23 @@
   ]
 
   if cover {
+    assert(
+      cover-balkje-dy >= 50% and cover-balkje-dy <= 92%,
+      message: "firda-document: cover-balkje-dy moet tussen 50% en 92% liggen",
+    )
     page(
-      background: firda-diagonaal-vlak(snijlijnen: (cover-snijlijn,), vullingen: (none, cover-fill)),
+      background: {
+        firda-diagonaal-vlak(snijlijnen: (cover-snijlijn,), vullingen: (none, cover-fill))
+        // groot logo tegen de bovenrand; woordmerk is ca. 75% van de breedte van het logobestand
+        context place(top + left, _logo-met-driehoek(width: page.width * (cover-logo-width / 100%) / 0.75))
+      },
+      header: none,
       numbering: none,
-      {
-        v(18%)
-        block(width: 62%, titelblok)
+      context {
+        // posities relatief aan de pagina; de inhoud begint op de bovenmarge
+        place(top + left, dy: page.height * (cover-title-dy / 100%) - margin, block(width: 85%, titelblok))
         if cover-balkje != none {
-          v(1fr)
-          firda-balkje(cover-balkje, side: right)
-          v(10%)
+          place(top + left, dy: page.height * (cover-balkje-dy / 100%) - margin, firda-balkje(cover-balkje, side: right))
         }
       },
     )

@@ -53,7 +53,8 @@ Eerste keer in deze map? Dan vraagt mise om de config te vertrouwen (`mise trust
   subtitle: "Ondertitel",
   authors: ("Sven Imholz",),
   date: none,          // vandaag; of datetime(year: 2026, month: 10, day: 22)
-  cover: true,         // titelpagina met diagonaal vlak
+  cover: true,         // titelpagina met diagonaal vlak en groot logo
+  cover-balkje: [Typst-tooling Firda], // optioneel; positie: cover-balkje-dy (89%)
 )
 
 = Inleiding
