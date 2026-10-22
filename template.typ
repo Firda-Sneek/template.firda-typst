@@ -44,9 +44,9 @@
 
   show heading.where(level: 1): it => pagebreak(weak: true) + it
 
-  let heading_settings = size: 1em, it => text(fill: leisteenGroen, font: "Constantia", size: size)[#it]
+  let heading_settings(size: 1em, it) = text(fill: leisteenGroen, font: "Constantia", size: size)[#it]
 
-  show title: heading_settings(size: 2em)
+  show title: heading_settings.with(size: 2em)
   show heading: heading_settings
 
   // Tabellen layout
@@ -71,7 +71,7 @@
 }
 
 #let firda_document(title: "Firda template-document", authors: (), title_page_content: [], doc) = {
-  firda_template(title, authors, doc)
+  firda_template(title: title, authors: authors, doc)
   // Document preamble
   [
     #std.title()
