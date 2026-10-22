@@ -1,0 +1,123 @@
+# Firda-huisstijl in de template
+
+Korte samenvatting van de Firda-huisstijl (bron: stijlgids van Firda, onder andere https://firda.mybrand.center/basiselementen/opmaak) en hoe `firda-template` die toepast.
+Auteur: Sven Imholz
+
+## Lettertypes
+
+| Font | Waarvoor | In de template |
+|---|---|---|
+| **Larken**, alleen regular | Titel, hoofdkoppen (niveau 1), slogans, quotes, grote cijfers (hoofdstuknummers, inhoudsopgave, infographics). Nooit voor lopende tekst. | `kop-fonts = ("Larken", "Constantia", "Libertinus Serif")` |
+| **Work Sans** | Al het andere: subtitel, intro, lopende tekst, tussenkopjes, bijschriften. | `tekst-fonts = ("Work Sans", "Segoe UI", "Libertinus Serif")` |
+
+Toegestane Work Sans-gewichten:
+
+- Light: subtitel
+- Light italic: tussenkopjes
+- Regular: lopende tekst
+- Semibold: intro, tussenkopjes
+- Bold: tussenkopjes
+- Semibold italic en Bold italic: alleen als het nodig is
+- Medium: alleen voor tekst in het gele balkje
+
+Niet toegestaan: Thin, Extra light, Extra bold, Black.
+
+Vervangers in Office: Larken → Constantia, Work Sans → Segoe UI. Zijn die er ook niet, dan gebruikt Typst Libertinus Serif (zit in Typst zelf).
+
+### Larken: licentie per gebruiker
+
+Larken is een commercieel font van MyFonts. **Iedereen licenseert Larken zelf; Larken-bestanden worden nooit gecommit.** Larken lokaal beschikbaar maken:
+
+1. Koop/download Larken (Regular is genoeg) bij MyFonts.
+2. Kies één van deze opties:
+   - Zet het `.otf`/`.ttf`-bestand in `fonts/` in de root van de firda-template-repo. Die map is gitignored, en de mise-tasks van alle drie de repos geven hem door via `--font-path`.
+   - Zet `FIRDA_FONT_PATH` naar een eigen map. Die wordt extra meegegeven als `--font-path`.
+   - Installeer Larken als systeemfont. Typst vindt het dan vanzelf.
+3. Controleer met `typst fonts --font-path fonts | grep -i larken`.
+
+### Work Sans: meegeleverd
+
+Work Sans (SIL Open Font License, `assets/fonts/OFL.txt`) staat in `assets/fonts/`. `mise run install` downloadt ontbrekende bestanden (v2.010, gecontroleerd met `worksans.sha256`).
+Een Typst-package kan zelf geen fonts registreren. Daarom geven de mise-tasks `--font-path` mee. In de consumers wijst dat naar `../firda-template/assets/fonts` en `../firda-template/fonts`.
+
+## Kleuren
+
+| Naam | Variabele | Gebruik |
+|---|---|---|
+| Zowat zwart `#3c3c3c` | `zowatZwart` | Lopende tekst, titel en hoofdkoppen (altijd) |
+| Leisteen groen `#3a5757` | `leisteenGroen` | Tussenkopjes (standaard), quotes, intro, vlakken |
+| Morgendauw blauw `#95cdea` | `morgendauwBlauw` | Tussenkopjes/quotes, vlakken |
+| Kei grijs `#7e9e9b` | `keiGrijs` | Tussenkopjes/quotes, vlakken, lijnen |
+| Levendig geel `#ffcd00` | `levendigGeel` | Geel balkje, lijnen. Nooit als tekstkleur |
+| Jade grijsgroen `#bccec2` | `jadeGrijsgroen` | Vlakken, tabelkop, logodriehoek, lijnen. Nooit als tekstkleur |
+
+- Lopende tekst is altijd zwart of zowat zwart, nooit gekleurd. Intro: zowat zwart of leisteen groen.
+- Tussenkopjes (`subheading-color`) en quotes (`color`) accepteren alleen leisteen groen, morgendauw blauw of kei grijs. Andere kleuren geven een compileerfout.
+- **Toegankelijkheid:** alleen leisteen groen haalt het WCAG-contrast voor tekst op wit (7,8:1). Kei grijs (2,9:1) en morgendauw blauw (1,7:1) mogen volgens de huisstijl, maar gebruik ze alleen voor grote tekst of als vlak/decoratie. De template gebruikt kei grijs nergens voor kleine tekst.
+
+## Typografische elementen
+
+| Element | Functie | Regels |
+|---|---|---|
+| Titel | `#title()` | Larken regular, zowat zwart, `title-size` (standaard 36pt) |
+| Hoofdkop | `= Kop` | Larken regular, zowat zwart, `heading1-size` (24pt), groot Larken-hoofdstuknummer in leisteen groen; pagebreak ervoor (`pagebreak-h1`) |
+| Tussenkopje | `== Kop` | Work Sans semibold in `subheading-color` |
+| Inhoudsopgave | `#outline()` | Hoofdstukken met grote Larken-cijfers |
+| Intro | `firda-intro[...]` | Work Sans semibold, zowat zwart of leisteen groen |
+| Subtitel | `firda-subtitel[...]` | Work Sans light |
+| Quote | `firda-quote[...]` | Larken, ca. 1/3 van de titelgrootte (standaard 12pt), leisteen groen/morgendauw blauw/kei grijs; groot “-teken in Larken, ongeveer zo hoog als een 'j' met punt. Een illustratieve quote eindigt zonder punt (? en ! mogen wel); de template past interpunctie niet automatisch aan |
+| Groot getal | `firda-getal("24", bijschrift: [...])` | Larken-cijfer voor infographics |
+
+## Opmaakelementen
+
+Alle schuine lijnen lopen onder **+60°** (oplopend naar rechts), afgeleid van de snede tussen de 'r' en de 'd' in het logo. Ze worden nooit gespiegeld. De logodriehoek (0,0), (0,7055w, 0), (0, 1,222w) volgt dezelfde hoek.
+
+### Diagonaal vlak: `firda-diagonaal-vlak(...)`
+
+- Eén of twee diagonalen, van rand tot rand, dus 2 of 3 vlakken. Meer geeft een compileerfout.
+- Vlakken: een huisstijlkleur, een afbeelding (`image(...)`, wordt bijgesneden) of `none` (wit, ruimte voor tekst).
+- Vlakken niet te klein: elk vlak moet minstens `min-vlak` (standaard 10%) van het totaal zijn.
+- De logopositie (linksboven) is het eerste richtpunt. Het witte vlak linksboven is voor titel en tekst.
+- `snijlijnen`: waar elke diagonaal de bovenrand snijdt, als percentage van de breedte (boven 100% komt de lijn binnen via de rechterrand).
+- Standaard voor de hele pagina (als `page(background: ...)`), of met `width`/`height` voor een kleiner vlak.
+- Cover: `firda-document(cover: true, cover-fill: leisteenGroen, cover-snijlijn: 110%, cover-balkje: [..])`.
+  - Het logo staat op de cover groot (`cover-logo-width`, standaard 35% van de paginabreedte voor het woordmerk), met de 60°-driehoek mee geschaald. Op de andere pagina's blijft het logo klein.
+  - De titel staat op `cover-title-dy` (standaard 25% van de paginahoogte), tussen de logodriehoek en de diagonaal. De template rekent de inspringing uit de geometrie: het titelblok houdt minstens `cover-title-gap` (standaard 1,25 × de titelgrootte) horizontale afstand tot de 60°-zijde van de driehoek en tot de diagonaal, ook als je `cover-logo-width` verandert.
+  - Het gele balkje staat op `cover-balkje-dy` (standaard 92% van de paginahoogte, toegestaan 50–95%). De onderkant blijft altijd minstens 1 cm boven de papierrand.
+  - Heel lange woorden in de titel kunnen niet afbreken; controleer dan visueel.
+
+### Diagonale lijn: `firda-diagonale-lijn(...)`
+
+- Een horizontale lijn die +60° gedraaid is, nooit −60°.
+- Op wit: jade grijsgroen, leisteen groen, kei grijs, morgendauw blauw of levendig geel. Op een gekleurd vlak (`achtergrond: <kleur>`): alleen levendig geel of wit. Nooit zowat zwart. De functie controleert dit.
+- Nooit over tekst: onderbreek de lijn bij tekst, met witruimte boven en onder ter grootte van de x-hoogte van de kop.
+- Nooit precies over de rand tussen twee vlakken.
+- Plaats hem met `place(...)`. De functie levert alleen de lijn.
+
+### Geel balkje: `firda-balkje(body, side: right, max-width: 80%)`
+
+- De breedte past zich automatisch aan: tekstbreedte + `inset` (0,6em) aan beide kanten, plus de schuine 60°-zijde aan de binnenkant, plus de doorloop tot de papierrand.
+- Is de tekst breder dan `max-width` (relatief aan de tekstbreedte van de pagina), dan loopt hij door op meer regels en wordt het balkje hoger.
+- Accent in levendig geel dat altijd een boodschap draagt; `body` is verplicht en mag niet leeg zijn.
+- Altijd horizontaal, met precies één schuine zijde van 60°. De andere kant loopt door tot de papierrand.
+- Komt binnen vanaf de linker- of rechterrand (`side: left | right`), nooit van boven of onder.
+- De hoogte past zich aan de tekst aan. Tekst in Work Sans Medium, zowat zwart (contrast 7,3:1).
+
+## Formaat en parameters
+
+A4 is het uitgangspunt (`paper: "a4"`, marges 3 cm). Er is geen formeel grid. Tekstgroottes zijn niet vastgelegd; de standaard is:
+
+| Parameter | Standaard |
+|---|---|
+| `font-size` | 11pt |
+| `title-size` | 36pt |
+| `heading1-size` | 24pt |
+| `heading-numbering` | `"1."` |
+| `pagebreak-h1` | `true` |
+| `lang` | `"nl"` |
+| `date` | `auto`; in `firda-document`: `none` = vandaag, of een vaste `datetime(...)` |
+
+## Toegankelijkheid
+
+- Het logo heeft alt-tekst; decoratieve vlakken, lijnen, balkjes en het aanhalingsteken zijn als artifact gemarkeerd.
+- Documenten compileren met `--pdf-standard ua-1` (PDF/UA-1). Zet zelf `alt:` op afbeeldingen en figuren.
