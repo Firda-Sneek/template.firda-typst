@@ -358,7 +358,8 @@
 // - cover: true geeft een titelpagina met diagonaal vlak (cover-fill)
 // - cover-balkje: optionele boodschap in een geel balkje op de cover
 // - cover-balkje-dy: bovenkant van het balkje, als deel van de paginahoogte
-//   (standaard 89%; toegestaan 50%-92%, zodat het boven de onderrand blijft)
+//   (standaard 92%; toegestaan 50%-95%). De onderkant blijft altijd minstens
+//   1 cm boven de papierrand; zo nodig schuift het balkje iets omhoog.
 // - cover-logo-width: breedte van het woordmerk op de cover, als deel van de
 //   paginabreedte (standaard 35%; andere pagina's houden het kleine logo)
 // - cover-title-dy: bovenkant van het titelblok, als deel van de paginahoogte
@@ -373,7 +374,7 @@
   cover-fill: leisteenGroen,
   cover-snijlijn: 110%,
   cover-balkje: none,
-  cover-balkje-dy: 89%,
+  cover-balkje-dy: 92%,
   cover-logo-width: 35%,
   cover-title-dy: 25%,
   outline: true,
@@ -399,8 +400,8 @@
 
   if cover {
     assert(
-      cover-balkje-dy >= 50% and cover-balkje-dy <= 92%,
-      message: "firda-document: cover-balkje-dy moet tussen 50% en 92% liggen",
+      cover-balkje-dy >= 50% and cover-balkje-dy <= 95%,
+      message: "firda-document: cover-balkje-dy moet tussen 50% en 95% liggen",
     )
     page(
       background: {
@@ -414,7 +415,11 @@
         // posities relatief aan de pagina; de inhoud begint op de bovenmarge
         place(top + left, dy: page.height * (cover-title-dy / 100%) - margin, block(width: 85%, titelblok))
         if cover-balkje != none {
-          place(top + left, dy: page.height * (cover-balkje-dy / 100%) - margin, firda-balkje(cover-balkje, side: right))
+          let balkje = firda-balkje(cover-balkje, side: right)
+          let h = measure(block(width: page.width - 2 * margin, balkje)).height
+          // bovenkant volgens cover-balkje-dy, maar onderkant minstens 1 cm boven de papierrand
+          let top-y = calc.min(page.height * (cover-balkje-dy / 100%), page.height - 1cm - h)
+          place(top + left, dy: top-y - margin, balkje)
         }
       },
     )

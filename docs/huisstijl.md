@@ -83,7 +83,7 @@ Alle schuine lijnen lopen onder **+60°** (oplopend naar rechts), afgeleid van d
 - Cover: `firda-document(cover: true, cover-fill: leisteenGroen, cover-snijlijn: 110%, cover-balkje: [..])`.
   - Het logo staat op de cover groot (`cover-logo-width`, standaard 35% van de paginabreedte voor het woordmerk), met de 60°-driehoek mee geschaald. Op de andere pagina's blijft het logo klein.
   - De titel staat op `cover-title-dy` (standaard 25% van de paginahoogte), tussen de logodriehoek en de diagonaal.
-  - Het gele balkje staat op `cover-balkje-dy` (standaard 89% van de paginahoogte, toegestaan 50–92%).
+  - Het gele balkje staat op `cover-balkje-dy` (standaard 92% van de paginahoogte, toegestaan 50–95%). De onderkant blijft altijd minstens 1 cm boven de papierrand.
   - Bij een ander logoformaat of een andere snijlijn: controleer dat de titel de driehoek en de diagonaal niet raakt.
 
 ### Diagonale lijn: `firda-diagonale-lijn(...)`
