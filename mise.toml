@@ -5,15 +5,27 @@
 [tools]
 typst = "0.15.1"
 
+[vars]
+# Work Sans (assets/fonts), eigen Larken (fonts/, gitignored) en optioneel $FIRDA_FONT_PATH
+fonts = '''--font-path "{{config_root}}/assets/fonts" --font-path "{{config_root}}/fonts"{% if get_env(name="FIRDA_FONT_PATH", default="") != "" %} --font-path "{{ get_env(name="FIRDA_FONT_PATH", default="") }}"{% endif %}'''
+
 [tasks.install]
-description = "Installeer deze repo als @local/firda-template:<versie> (symlink/junction; FIRDA_INSTALL_MODE=copy voor een kopie)"
+description = "Download Work Sans en installeer deze repo als @local/firda-template:<versie> (symlink/junction; FIRDA_INSTALL_MODE=copy voor een kopie)"
 run = "sh scripts/install.sh"
 run_windows = "powershell -NoProfile -ExecutionPolicy Bypass -File scripts\\install.ps1"
 
 [tasks.compile]
-description = "Compileer voorbeeld.typ naar out/voorbeeld.pdf"
-run = "typst compile voorbeeld.typ out/voorbeeld.pdf"
+description = "Compileer voorbeeld.typ en voorbeelden/*.typ naar out/ (PDF/UA-1)"
+run = [
+  "typst compile {{vars.fonts}} --root . --pdf-standard ua-1 voorbeeld.typ out/voorbeeld.pdf",
+  "typst compile {{vars.fonts}} --root . --pdf-standard ua-1 voorbeelden/briefing.typ out/briefing.pdf",
+  "typst compile {{vars.fonts}} --root . --pdf-standard ua-1 voorbeelden/docentblad.typ out/docentblad.pdf",
+]
 
 [tasks.watch]
 description = "Typst watch op voorbeeld.typ (extra args zoals --open worden doorgegeven)"
-run = "typst watch voorbeeld.typ out/voorbeeld.pdf"
+run = "typst watch {{vars.fonts}} --root . --pdf-standard ua-1 voorbeeld.typ out/voorbeeld.pdf"
+
+[tasks.preview]
+description = "Render de eerste pagina's van voorbeeld.typ als PNG in out/ (voor een snelle blik)"
+run = "typst compile {{vars.fonts}} --root . --pages 1-4 --ppi 110 voorbeeld.typ out/voorbeeld-{0p}.png"
