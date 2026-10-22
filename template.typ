@@ -71,7 +71,7 @@
 }
 
 #let firda_document(title: "Firda template-document", authors: (), title_page_content: [], doc) = {
-  firda_template(title: title, authors: authors, doc)
+  show: firda_template.with(title: title, authors: authors)
   // Document preamble
   [
     #std.title()
