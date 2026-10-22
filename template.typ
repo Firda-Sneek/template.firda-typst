@@ -416,7 +416,7 @@
 // Altijd horizontaal, één schuine zijde van 60°, de andere kant loopt door
 // tot de papierrand (links of rechts, side: left/right). Tekst: Work Sans
 // Medium in zowatZwart; de hoogte past zich aan de tekst aan.
-// - max-width: maximale tekstbreedte (relatief aan de tekstbreedte van de
+// - max-width: maximale tekstbreedte (ratio: relatief aan de tekstbreedte van de
 //   pagina); langere tekst loopt door op een volgende regel.
 #let firda-balkje(body, side: right, inset: 0.6em, max-width: 80%) = {
   assert(side == left or side == right, message: "firda-balkje: side moet left of right zijn")
@@ -425,7 +425,7 @@
     let links = here().position().x // afstand van papierrand tot dit blok
     let rechts = page.width - links - ruimte.width
     let tekst = text(font: _fonts.get().tekst, weight: "medium", fill: zowatZwart, body)
-    let max-b = ruimte.width * (max-width / 100%)
+    let max-b = if type(max-width) == length { max-width.to-absolute() } else { ruimte.width * (max-width / 100%) }
     let tb = calc.min(measure(tekst).width, max-b)
     let th = measure(block(width: tb, tekst)).height
     let h = th + 2 * inset
@@ -464,6 +464,8 @@
 // - subtitle: staat op de cover in het gele balkje (zonder cover onder de titel)
 // - cover-balkje: tekst voor het balkje als er geen subtitle is (anders geen balkje)
 // - cover-balkje-dy: bovenkant van het balkje, als deel van de paginahoogte
+// - cover-balkje-marge: minimale horizontale afstand van de schuine kant van
+//   het balkje tot de snijlijn van het donkere vlak (standaard 0,7 cm)
 //   (standaard 92%; toegestaan 50%-95%). De onderkant blijft altijd minstens
 //   1 cm boven de papierrand; zo nodig schuift het balkje iets omhoog.
 // - cover-logo-width: breedte van het woordmerk op de cover, als deel van de
@@ -483,6 +485,7 @@
   cover-snijlijn: 110%,
   cover-balkje: none,
   cover-balkje-dy: 92%,
+  cover-balkje-marge: 0.7cm,
   cover-logo-width: 35%,
   cover-title-dy: 25%,
   cover-title-gap: 1.25,
@@ -544,11 +547,33 @@
         breedte = calc.min(breedte, c - (y0 + h) / _wortel3 - gap - x-links)
         place(top + left, dx: x-links - margin, dy: y0 - margin, block(width: breedte, titelblok))
         if balkje-tekst != none and balkje-tekst != [] and balkje-tekst != "" {
-          let balkje = firda-balkje(balkje-tekst, side: right)
-          let h = measure(block(width: page.width - 2 * margin, balkje)).height
-          // bovenkant volgens cover-balkje-dy, maar onderkant minstens 1 cm boven de papierrand
-          let top-y = calc.min(page.height * (cover-balkje-dy / 100%), page.height - 1cm - h)
-          place(top + left, dy: top-y - margin, balkje)
+          // Het balkje blijft helemaal in het donkere vlak. De snijlijn ligt op
+          // x = c − y/√3; het smalste punt is de bovenkant van het balkje. De
+          // schuine kant van het balkje loopt evenwijdig aan de snijlijn, op
+          // minstens cover-balkje-marge (horizontaal) afstand. De tekstbreedte
+          // volgt daaruit (en hoogstens 80% van de tekstbreedte). Een hoger
+          // balkje (meer regels) schuift omhoog, waar het vlak smaller is;
+          // daarom een paar keer meten tot de positie stabiel is.
+          let inset = 0.6em.to-absolute()
+          let tekstbreedte = page.width - 2 * margin
+          let y-gewenst = page.height * (cover-balkje-dy / 100%)
+          let max-tb(top-y) = calc.min(
+            tekstbreedte * 0.8,
+            page.width - margin - 2 * inset - (c - top-y / _wortel3 + cover-balkje-marge),
+          )
+          let top-y = y-gewenst
+          let tb = max-tb(top-y)
+          let h = 0pt
+          for _ in range(6) {
+            tb = max-tb(top-y)
+            assert(tb > 2cm, message: "firda-document: te weinig ruimte voor het balkje in het donkere vlak; verhoog cover-balkje-dy of cover-snijlijn")
+            h = measure(block(width: tekstbreedte, firda-balkje(balkje-tekst, side: right, max-width: tb))).height
+            // onderkant minstens 1 cm boven de papierrand
+            let nieuw = calc.min(y-gewenst, page.height - 1cm - h)
+            if nieuw == top-y { break }
+            top-y = nieuw
+          }
+          place(top + left, dy: top-y - margin, firda-balkje(balkje-tekst, side: right, max-width: max-tb(top-y)))
         }
       },
     )

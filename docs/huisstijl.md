@@ -103,7 +103,7 @@ Alle schuine lijnen lopen onder **+60°** (oplopend naar rechts), afgeleid van d
 - Cover: `firda-document(cover: true, subtitle: [..], cover-fill: leisteenGroen, cover-snijlijn: 110%)`.
   - Het logo staat op de cover groot (`cover-logo-width`, standaard 35% van de paginabreedte voor het woordmerk), met de 60°-driehoek mee geschaald. Op de andere pagina's blijft het logo klein.
   - De titel staat op `cover-title-dy` (standaard 25% van de paginahoogte), tussen de logodriehoek en de diagonaal. De template rekent de inspringing uit de geometrie: het titelblok houdt minstens `cover-title-gap` (standaard 1,25 × de titelgrootte) horizontale afstand tot de 60°-zijde van de driehoek en tot de diagonaal, ook als je `cover-logo-width` verandert.
-  - De subtitel staat op de cover in het gele balkje, niet onder de titel. Zonder subtitel komt `cover-balkje` in het balkje; is dat ook leeg, dan vervalt het balkje (een balkje is nooit leeg). Een lange subtitel loopt door op meer regels (`max-width` 80%). Zonder cover staat de subtitel gewoon onder de titel (Work Sans light).
+  - De subtitel staat op de cover in het gele balkje, niet onder de titel. Zonder subtitel komt `cover-balkje` in het balkje; is dat ook leeg, dan vervalt het balkje (een balkje is nooit leeg). Het balkje blijft helemaal in het donkere vlak: de schuine kant loopt evenwijdig aan de snijlijn, op minstens `cover-balkje-marge` (standaard 0,7 cm horizontaal) afstand, gemeten aan de bovenkant van het balkje, waar het vlak het smalst is. Een lange subtitel loopt door op meer regels (hoogstens 80% van de tekstbreedte); een hoger balkje schuift omhoog en de breedte wordt opnieuw berekend. Werkt mee met `cover-balkje-dy` en `cover-snijlijn`. Zonder cover staat de subtitel gewoon onder de titel (Work Sans light).
   - Het gele balkje staat op `cover-balkje-dy` (standaard 92% van de paginahoogte, toegestaan 50–95%). De onderkant blijft altijd minstens 1 cm boven de papierrand.
   - Heel lange woorden in de titel kunnen niet afbreken; controleer dan visueel.
 
@@ -116,6 +116,8 @@ Alle schuine lijnen lopen onder **+60°** (oplopend naar rechts), afgeleid van d
 - Plaats hem met `place(...)`. De functie levert alleen de lijn.
 
 ### Geel balkje: `firda-balkje(body, side: right, max-width: 80%)`
+
+- `max-width` is een ratio van de tekstbreedte, of een vaste lengte voor de tekst.
 
 - De breedte past zich automatisch aan: tekstbreedte + `inset` (0,6em) aan beide kanten, plus de schuine 60°-zijde aan de binnenkant, plus de doorloop tot de papierrand.
 - Is de tekst breder dan `max-width` (relatief aan de tekstbreedte van de pagina), dan loopt hij door op meer regels en wordt het balkje hoger.
