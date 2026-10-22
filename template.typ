@@ -465,9 +465,11 @@
 // - cover-balkje: tekst voor het balkje als er geen subtitle is (anders geen balkje)
 // - cover-balkje-dy: bovenkant van het balkje, als deel van de paginahoogte
 // - cover-balkje-marge: minimale horizontale afstand van de schuine kant van
-//   het balkje tot de snijlijn van het donkere vlak (standaard 0,7 cm)
+//   het balkje tot de snijlijn van het donkere vlak (standaard 3 cm)
+// - cover-balkje-onderrand: minimale afstand van de onderkant van het balkje
+//   tot de papierrand (standaard 1,65 cm); een hoger balkje schuift omhoog
 //   (standaard 92%; toegestaan 50%-95%). De onderkant blijft altijd minstens
-//   1 cm boven de papierrand; zo nodig schuift het balkje iets omhoog.
+//   cover-balkje-onderrand boven de papierrand; zo nodig schuift het balkje iets omhoog.
 // - cover-logo-width: breedte van het woordmerk op de cover, als deel van de
 //   paginabreedte (standaard 35%; andere pagina's houden het kleine logo)
 // - cover-title-dy: bovenkant van het titelblok, als deel van de paginahoogte
@@ -485,7 +487,8 @@
   cover-snijlijn: 110%,
   cover-balkje: none,
   cover-balkje-dy: 92%,
-  cover-balkje-marge: 0.7cm,
+  cover-balkje-marge: 3cm,
+  cover-balkje-onderrand: 1.65cm,
   cover-logo-width: 35%,
   cover-title-dy: 25%,
   cover-title-gap: 1.25,
@@ -568,8 +571,8 @@
             tb = max-tb(top-y)
             assert(tb > 2cm, message: "firda-document: te weinig ruimte voor het balkje in het donkere vlak; verhoog cover-balkje-dy of cover-snijlijn")
             h = measure(block(width: tekstbreedte, firda-balkje(balkje-tekst, side: right, max-width: tb))).height
-            // onderkant minstens 1 cm boven de papierrand
-            let nieuw = calc.min(y-gewenst, page.height - 1cm - h)
+            // onderkant minstens cover-balkje-onderrand boven de papierrand
+            let nieuw = calc.min(y-gewenst, page.height - cover-balkje-onderrand - h)
             if nieuw == top-y { break }
             top-y = nieuw
           }
