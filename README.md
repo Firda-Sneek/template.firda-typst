@@ -1,7 +1,7 @@
 # firda-template
 
 Typst-package met de Firda-huisstijl voor documenten van de opleiding Software Developer.
-Package: `@local/firda-template:0.2.0` (versie staat in `typst.toml`).
+Package: `@local/firda-template:0.2.1` (versie staat in `typst.toml`).
 Huisstijlregels en hoe de template ze toepast: [`docs/huisstijl.md`](docs/huisstijl.md).
 
 Auteur: Sven Imholz
@@ -23,8 +23,16 @@ Eerste keer in deze map? Dan vraagt mise om de config te vertrouwen (`mise trust
 ### Fonts
 
 - **Work Sans** (OFL) staat in `assets/fonts/`. `mise run install` downloadt ontbrekende bestanden en controleert de checksums.
-- **Larken** heeft een licentie per gebruiker en wordt nooit gecommit. Zet je eigen Larken in `fonts/` (gitignored) of zet `FIRDA_FONT_PATH`. Zonder Larken valt de template terug op Constantia en daarna Libertinus Serif.
-- Een Typst-package kan zelf geen fonts registreren. Daarom geven de mise-tasks `--font-path` mee. Zonder mise: `typst compile --font-path assets/fonts --font-path fonts ...`.
+- **Larken** heeft een licentie per gebruiker en wordt nooit gecommit. Zet je eigen Larken in `fonts/` (gitignored) of zet `FIRDA_FONT_PATH`, en draai daarna `mise run install`.
+- **Geen font-warnings:** Typst waarschuwt bij elke fontnaam die het niet vindt (`unknown font family: larken`). Daarom gebruikt de template Larken en de Office-vervangers alleen als je ze aanzet:
+
+  | Font | Aan met | mise-tasks doen dat automatisch als |
+  |---|---|---|
+  | Larken | `--input firda-larken=true` of `larken: true` | `mise run install` Larken vond in `fonts/` of `FIRDA_FONT_PATH` (marker `fonts/.larken`), of `FIRDA_LARKEN=1` (Larken als systeemfont) |
+  | Constantia, Segoe UI | `--input firda-systeemfonts=true` of `system-fonts: true` | je op Windows werkt, of `FIRDA_SYSTEEMFONTS=1` |
+
+  Zonder iets aan te zetten: koppen in Libertinus Serif (zit in Typst), tekst in Work Sans, en geen warnings. Larken later toegevoegd? Draai `mise run install` opnieuw.
+- Een Typst-package kan zelf geen fonts registreren. Daarom geven de mise-tasks `--font-path` mee. Zonder mise: `typst compile --font-path assets/fonts --font-path fonts [--input firda-larken=true] ...`.
 
 ## Installatie als local package
 
@@ -46,7 +54,7 @@ Eerste keer in deze map? Dan vraagt mise om de config te vertrouwen (`mise trust
 ## Gebruik
 
 ```typst
-#import "@local/firda-template:0.2.0" as template
+#import "@local/firda-template:0.2.1" as template
 
 #show: template.firda-document.with(
   title: "Mijn document",
@@ -79,15 +87,16 @@ Zie `voorbeeld.typ` en `voorbeelden/` voor alle elementen.
 
 | Repo | Versie |
 |---|---|
-| [jaarplanning](https://github.com/Firda-Sneek/jaarplanning) | `0.2.0` |
-| [projectopdrachtgenerator](https://github.com/Firda-Sneek/projectopdrachtgenerator) | `0.2.0` |
-| [projectdocumentatie](https://github.com/Firda-Sneek/projectdocumentatie) | gepland (nu AsciiDoc) |
+| [jaarplanning](https://github.com/Firda-Sneek/jaarplanning) | `0.2.1` |
+| [projectopdrachtgenerator](https://github.com/Firda-Sneek/projectopdrachtgenerator) | `0.2.1` |
+| [projectdocumentatie](https://github.com/Firda-Sneek/projectdocumentatie) | `0.2.1` |
 
 ## Nieuwe versie
 
 1. Verhoog `version` in `typst.toml`.
-2. Tag de release met dezelfde versie, bijvoorbeeld `git tag v0.2.0 && git push --tags`.
-3. Werk de imports in de consumers bij (`@local/firda-template:<versie>`) en deze tabel.
+2. Tag de release met dezelfde versie, bijvoorbeeld `git tag v0.2.1 <sha> && git push origin v0.2.1`.
+3. Vul [`CHANGELOG.md`](CHANGELOG.md) aan.
+4. Werk de imports in de consumers bij (`@local/firda-template:<versie>`) en deze tabel.
 
 `mise run install` in een consumer waarschuwt als de geïmporteerde versie niet overeenkomt met de versie in deze repo.
 
@@ -97,4 +106,4 @@ Project [Typst-tooling Firda](https://github.com/Firda-Sneek/planning/issues/5) 
 
 - [jaarplanning](https://github.com/Firda-Sneek/jaarplanning): consumer
 - [projectopdrachtgenerator](https://github.com/Firda-Sneek/projectopdrachtgenerator): consumer
-- [projectdocumentatie](https://github.com/Firda-Sneek/projectdocumentatie): handleidingen projectdocumentatie (nu AsciiDoc, conversie naar Typst gepland; wordt consumer)
+- [projectdocumentatie](https://github.com/Firda-Sneek/projectdocumentatie): consumer (handleidingen projectdocumentatie; ook package voor de bijlagen van projectopdrachtgenerator)

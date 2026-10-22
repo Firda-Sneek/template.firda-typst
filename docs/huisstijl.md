@@ -7,8 +7,8 @@ Auteur: Sven Imholz
 
 | Font | Waarvoor | In de template |
 |---|---|---|
-| **Larken**, alleen regular | Titel, hoofdkoppen (niveau 1), slogans, quotes, grote cijfers (hoofdstuknummers, inhoudsopgave, infographics). Nooit voor lopende tekst. | `kop-fonts = ("Larken", "Constantia", "Libertinus Serif")` |
-| **Work Sans** | Al het andere: subtitel, intro, lopende tekst, tussenkopjes, bijschriften. | `tekst-fonts = ("Work Sans", "Segoe UI", "Libertinus Serif")` |
+| **Larken**, alleen regular | Titel, hoofdkoppen (niveau 1), slogans, quotes, grote cijfers (hoofdstuknummers, inhoudsopgave, infographics). Nooit voor lopende tekst. | `kop-fonts`: Larken (opt-in), Constantia (opt-in), Libertinus Serif |
+| **Work Sans** | Al het andere: subtitel, intro, lopende tekst, tussenkopjes, bijschriften. | `tekst-fonts`: Work Sans, Segoe UI (opt-in), Libertinus Serif |
 
 Toegestane Work Sans-gewichten:
 
@@ -24,16 +24,36 @@ Niet toegestaan: Thin, Extra light, Extra bold, Black.
 
 Vervangers in Office: Larken → Constantia, Work Sans → Segoe UI. Zijn die er ook niet, dan gebruikt Typst Libertinus Serif (zit in Typst zelf).
 
+### Fonts aanzetten (geen warnings)
+
+Typst kan niet zien welke fonts er zijn en geeft bij elke onbekende naam in een fontlijst `warning: unknown font family`. De template zet daarom alleen fonts in de lijst die er gegarandeerd zijn (Work Sans uit `assets/fonts`, Libertinus Serif uit Typst) of die je aanzet:
+
+| Font | Input | Parameter (`firda-template`, `firda-document`, ...) | Automatisch in de mise-tasks |
+|---|---|---|---|
+| Larken | `--input firda-larken=true` | `larken: auto` (leest de input), `true` of `false` | als `mise run install` Larken vond in `fonts/` of `FIRDA_FONT_PATH` (marker `fonts/.larken`), of met `FIRDA_LARKEN=1` |
+| Constantia, Segoe UI | `--input firda-systeemfonts=true` | `system-fonts: auto`, `true` of `false` | op Windows, of met `FIRDA_SYSTEEMFONTS=1` |
+
+Zo worden de lijsten:
+
+| Situatie | Koppen | Tekst |
+|---|---|---|
+| Standaard (Linux/macOS, geen Larken) | Libertinus Serif | Work Sans, Libertinus Serif |
+| Windows, geen Larken | Constantia, Libertinus Serif | Work Sans, Segoe UI, Libertinus Serif |
+| Met Larken | Larken, (Constantia,) Libertinus Serif | idem |
+
+De mise-tasks van alle repos (template en consumers) berekenen de inputs op dezelfde manier, zowel op Linux/macOS als op Windows.
+
 ### Larken: licentie per gebruiker
 
 Larken is een commercieel font van MyFonts. **Iedereen licenseert Larken zelf; Larken-bestanden worden nooit gecommit.** Larken lokaal beschikbaar maken:
 
 1. Koop/download Larken (Regular is genoeg) bij MyFonts.
 2. Kies één van deze opties:
-   - Zet het `.otf`/`.ttf`-bestand in `fonts/` in de root van de firda-template-repo. Die map is gitignored, en de mise-tasks van alle drie de repos geven hem door via `--font-path`.
+   - Zet het `.otf`/`.ttf`-bestand in `fonts/` in de root van de firda-template-repo. Die map is gitignored, en de mise-tasks van alle repos geven hem door via `--font-path`.
    - Zet `FIRDA_FONT_PATH` naar een eigen map. Die wordt extra meegegeven als `--font-path`.
    - Installeer Larken als systeemfont. Typst vindt het dan vanzelf.
-3. Controleer met `typst fonts --font-path fonts | grep -i larken`.
+3. Draai `mise run install` in firda-template: dat ziet Larken en zet de marker `fonts/.larken`. Bij Larken als systeemfont: zet `FIRDA_LARKEN=1`.
+4. Controleer met `typst fonts --font-path fonts | grep -i larken`.
 
 ### Work Sans: meegeleverd
 

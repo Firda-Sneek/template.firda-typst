@@ -1,7 +1,7 @@
-// Voorbeeld- en testdocument voor de firda-template (huisstijl 0.2.0).
+// Voorbeeld- en testdocument voor de firda-template (huisstijl 0.2.1).
 // Importeert de template direct uit deze repo, zodat `mise run watch`
 // wijzigingen in template.typ meteen laat zien.
-// In een ander project: #import "@local/firda-template:0.2.0" as template
+// In een ander project: #import "@local/firda-template:0.2.1" as template
 // Auteur: Sven Imholz
 #import "/template.typ" as template: leisteenGroen, morgendauwBlauw, keiGrijs, levendigGeel
 
@@ -20,7 +20,7 @@
   Een intro staat in Work Sans semibold. Daarna volgt de lopende tekst in Work Sans regular, altijd in zowat zwart.
 ]
 
-Titel en hoofdkoppen staan in Larken (alleen regular), met Constantia en daarna Libertinus Serif als fallback.
+Titel en hoofdkoppen staan in Larken (alleen regular). Zonder Larken: Constantia (Windows) of Libertinus Serif.
 Hoofdstuknummers en de inhoudsopgave gebruiken grote Larken-cijfers.
 _Cursief_ en *vet* gebruiken de toegestane Work Sans-gewichten.
 

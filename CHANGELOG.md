@@ -1,0 +1,26 @@
+# Changelog
+
+Versies van `@local/firda-template`. Tag elke versie als `v<versie>`.
+
+## 0.2.1
+
+- **Cover:** groot Firda-logo (`cover-logo-width`, standaard 35% van de paginabreedte) met meegeschaalde jade driehoek, nu in de achtergrond zodat niets wordt afgesneden.
+- **Cover-balkje lager:** positie via `cover-balkje-dy` (standaard 92%, toegestaan 50–95%); de onderkant blijft minstens 1 cm boven de papierrand.
+- **Balkje:** `max-width` (standaard 80%); langere tekst loopt door op meer regels, de breedte past zich aan de tekst aan.
+- **Titelruimte:** het titelblok houdt `cover-title-gap` (standaard 1,25 × titelgrootte) horizontale afstand tot de 60°-zijde van de logodriehoek en tot de diagonaal, berekend uit de geometrie (werkt voor elke `cover-logo-width`).
+- **Fonts opt-in, geen warnings:** Larken alleen met `--input firda-larken=true` of `larken: true`; Constantia/Segoe UI alleen met `--input firda-systeemfonts=true` of `system-fonts: true`. De mise-tasks geven de inputs automatisch mee (Larken gevonden door `mise run install` of `FIRDA_LARKEN=1`; systeemfonts op Windows of `FIRDA_SYSTEEMFONTS=1`).
+- Docs (`docs/huisstijl.md`) en README bijgewerkt; dit changelog toegevoegd.
+
+## 0.2.0
+
+- **Huisstijl:** Firda-kleuren, Larken voor titel/hoofdkoppen/quotes/grote cijfers, Work Sans (OFL, meegeleverd) voor de rest; `docs/huisstijl.md`.
+- **Parameters:** `font-size`, `lang`, `heading-numbering`, `pagebreak-h1`, `date`, `subheading-color`, `paper`.
+- **Tekstelementen:** `firda-intro`, `firda-subtitel`, `firda-quote`, `firda-getal`.
+- **Opmaakelementen (60°):** `firda-diagonaal-vlak`, `firda-diagonale-lijn`, `firda-balkje`.
+- **Varianten:** `firda-document` (met cover), `firda-briefing`, `firda-docentblad`.
+- **Toegankelijkheid:** alt-tekst bij het logo, decoratie als PDF-artifact, compileren als PDF/UA-1.
+- Kebab-case namen; de oude snake_case-namen werken nog als deprecated alias.
+
+## 0.1.0
+
+- Eerste versie: basistemplate met Firda-kleuren en logo.
