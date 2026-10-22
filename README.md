@@ -81,6 +81,7 @@ Zie `voorbeeld.typ` en `voorbeelden/` voor alle elementen.
 |---|---|
 | [jaarplanning](https://github.com/Firda-Sneek/jaarplanning) | `0.2.0` |
 | [projectopdrachtgenerator](https://github.com/Firda-Sneek/projectopdrachtgenerator) | `0.2.0` |
+| [projectdocumentatie](https://github.com/Firda-Sneek/projectdocumentatie) | gepland (nu AsciiDoc) |
 
 ## Nieuwe versie
 
@@ -96,3 +97,4 @@ Project [Typst-tooling Firda](https://github.com/Firda-Sneek/planning/issues/5) 
 
 - [jaarplanning](https://github.com/Firda-Sneek/jaarplanning): consumer
 - [projectopdrachtgenerator](https://github.com/Firda-Sneek/projectopdrachtgenerator): consumer
+- [projectdocumentatie](https://github.com/Firda-Sneek/projectdocumentatie): handleidingen projectdocumentatie (nu AsciiDoc, conversie naar Typst gepland; wordt consumer)
