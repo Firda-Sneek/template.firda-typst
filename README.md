@@ -1,7 +1,8 @@
 # firda-template
 
-Typst-package met de Firda-huisstijl (kleuren, logo, koppen, tabellen) voor documenten van de opleiding Software Developer.
-Package: `@local/firda-template:0.1.0` (versie staat in `typst.toml`).
+Typst-package met de Firda-huisstijl voor documenten van de opleiding Software Developer.
+Package: `@local/firda-template:0.2.0` (versie staat in `typst.toml`).
+Huisstijlregels en hoe de template ze toepast: [`docs/huisstijl.md`](docs/huisstijl.md).
 
 Auteur: Sven Imholz
 
@@ -11,12 +12,19 @@ Vereist: [mise](https://mise.jdx.dev) en git. mise installeert de juiste Typst-v
 
 ```sh
 mise install        # installeert typst (versie uit mise.toml)
-mise run install    # installeert deze repo als @local/firda-template:<versie>
-mise run compile    # voorbeeld.typ -> out/voorbeeld.pdf
+mise run install    # downloadt Work Sans en installeert deze repo als @local/firda-template:<versie>
+mise run compile    # voorbeeld.typ + voorbeelden/*.typ -> out/*.pdf (PDF/UA-1)
 mise run watch      # typst watch op voorbeeld.typ (mise run watch --open opent de PDF)
+mise run preview    # eerste pagina's van voorbeeld.typ als PNG in out/
 ```
 
 Eerste keer in deze map? Dan vraagt mise om de config te vertrouwen (`mise trust`).
+
+### Fonts
+
+- **Work Sans** (OFL) staat in `assets/fonts/`. `mise run install` downloadt ontbrekende bestanden en controleert de checksums.
+- **Larken** heeft een licentie per gebruiker en wordt nooit gecommit. Zet je eigen Larken in `fonts/` (gitignored) of zet `FIRDA_FONT_PATH`. Zonder Larken valt de template terug op Constantia en daarna Libertinus Serif.
+- Een Typst-package kan zelf geen fonts registreren. Daarom geven de mise-tasks `--font-path` mee. Zonder mise: `typst compile --font-path assets/fonts --font-path fonts ...`.
 
 ## Installatie als local package
 
@@ -30,35 +38,53 @@ Eerste keer in deze map? Dan vraagt mise om de config te vertrouwen (`mise trust
 | Windows | `%APPDATA%` | directory junction (geen admin/Developer Mode nodig) |
 
 - Is `TYPST_PACKAGE_PATH` gezet, dan wordt die map gebruikt.
-- `FIRDA_INSTALL_MODE=copy mise run install` maakt een kopie in plaats van een link (bijvoorbeeld voor een vaste versie).
+- `FIRDA_INSTALL_MODE=copy mise run install` maakt een kopie in plaats van een link.
 - Staat er op de doelplek al een gewone map (bijvoorbeeld een handmatige kopie of clone), dan stopt het script. Die map verplaats of verwijder je zelf.
-- Beperking: een link volgt de huidige checkout. Zet je deze repo op een nieuwere versie, dan wijst de oude `<versie>`-link nog steeds naar dezelfde (nieuwe) bestanden. Wil je een oude versie vastzetten, gebruik dan copy-mode vanaf de juiste tag.
+- **Meerdere versies:** een link volgt de huidige checkout. Een oudere link (bijv. `0.1.0`) die naar deze repo wijst werkt na een versiebump niet meer: Typst geeft `package manifest contains mismatched version`. Het script waarschuwt hiervoor. Heb je de oude versie nog nodig, installeer die dan als kopie vanaf de tag: `git checkout v0.1.0 && FIRDA_INSTALL_MODE=copy mise run install && git checkout main` (verwijder eerst de oude link). Kopieën van verschillende versies staan gewoon naast elkaar.
 - Scripts: `scripts/install.sh` (Linux/macOS, ook Git Bash) en `scripts/install.ps1` (Windows).
 
 ## Gebruik
 
 ```typst
-#import "@local/firda-template:0.1.0" as template
+#import "@local/firda-template:0.2.0" as template
 
-#show: template.firda_template.with(title: "Mijn document", authors: ("Sven Imholz",))
+#show: template.firda-document.with(
+  title: "Mijn document",
+  subtitle: "Ondertitel",
+  authors: ("Sven Imholz",),
+  date: none,          // vandaag; of datetime(year: 2026, month: 10, day: 22)
+  cover: true,         // titelpagina met diagonaal vlak
+)
 
-#title()
 = Inleiding
+#template.firda-intro[Korte intro.]
+#template.firda-quote[Leren doe je samen]
+#template.firda-balkje[Inschrijven kan tot 1 november]
 ```
 
-Zie `voorbeeld.typ` voor koppen, tabellen en de huisstijlkleuren.
+| Functie | Wat |
+|---|---|
+| `firda-template` | Basis-show-regel: fonts, kleuren, koppen, tabellen, logo. Parameters: `font-size` (11pt), `lang` ("nl"), `heading-numbering` ("1."), `pagebreak-h1` (true), `title-size`, `heading1-size`, `subheading-color`, `paper` ("a4"), `date` |
+| `firda-document` | Titelpagina (optioneel cover), auteurs, datum, inhoudsopgave |
+| `firda-briefing` | Opdrachtbriefing voor studenten met tabel `gegevens: (Leerlevel: "3", ...)` |
+| `firda-docentblad` | Docentblad, op elke pagina gemarkeerd als alleen voor docenten |
+| `firda-intro`, `firda-subtitel`, `firda-quote`, `firda-getal` | Typografische elementen |
+| `firda-diagonaal-vlak`, `firda-diagonale-lijn`, `firda-balkje` | Opmaakelementen (60°, zie docs) |
+
+Zie `voorbeeld.typ` en `voorbeelden/` voor alle elementen.
+**Deprecated:** `firda_template`, `firda_document`, `firda_logo` en `firda_logo_met_driehoek` werken nog als alias, maar gebruik de kebab-case namen.
 
 ## Gebruikt door
 
 | Repo | Versie |
 |---|---|
-| [jaarplanning](https://github.com/Firda-Sneek/jaarplanning) | `0.1.0` |
-| [projectopdrachtgenerator](https://github.com/Firda-Sneek/projectopdrachtgenerator) | `0.1.0` |
+| [jaarplanning](https://github.com/Firda-Sneek/jaarplanning) | `0.2.0` |
+| [projectopdrachtgenerator](https://github.com/Firda-Sneek/projectopdrachtgenerator) | `0.2.0` |
 
 ## Nieuwe versie
 
 1. Verhoog `version` in `typst.toml`.
-2. Tag de release met dezelfde versie, bijvoorbeeld `git tag v0.1.0 && git push --tags`.
+2. Tag de release met dezelfde versie, bijvoorbeeld `git tag v0.2.0 && git push --tags`.
 3. Werk de imports in de consumers bij (`@local/firda-template:<versie>`) en deze tabel.
 
 `mise run install` in een consumer waarschuwt als de geïmporteerde versie niet overeenkomt met de versie in deze repo.
