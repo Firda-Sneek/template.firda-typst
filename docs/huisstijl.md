@@ -82,9 +82,9 @@ Alle schuine lijnen lopen onder **+60°** (oplopend naar rechts), afgeleid van d
 - Standaard voor de hele pagina (als `page(background: ...)`), of met `width`/`height` voor een kleiner vlak.
 - Cover: `firda-document(cover: true, cover-fill: leisteenGroen, cover-snijlijn: 110%, cover-balkje: [..])`.
   - Het logo staat op de cover groot (`cover-logo-width`, standaard 35% van de paginabreedte voor het woordmerk), met de 60°-driehoek mee geschaald. Op de andere pagina's blijft het logo klein.
-  - De titel staat op `cover-title-dy` (standaard 25% van de paginahoogte), tussen de logodriehoek en de diagonaal.
+  - De titel staat op `cover-title-dy` (standaard 25% van de paginahoogte), tussen de logodriehoek en de diagonaal. De template rekent de inspringing uit de geometrie: het titelblok houdt minstens `cover-title-gap` (standaard 1,25 × de titelgrootte) horizontale afstand tot de 60°-zijde van de driehoek en tot de diagonaal, ook als je `cover-logo-width` verandert.
   - Het gele balkje staat op `cover-balkje-dy` (standaard 92% van de paginahoogte, toegestaan 50–95%). De onderkant blijft altijd minstens 1 cm boven de papierrand.
-  - Bij een ander logoformaat of een andere snijlijn: controleer dat de titel de driehoek en de diagonaal niet raakt.
+  - Heel lange woorden in de titel kunnen niet afbreken; controleer dan visueel.
 
 ### Diagonale lijn: `firda-diagonale-lijn(...)`
 

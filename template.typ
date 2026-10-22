@@ -363,6 +363,8 @@
 // - cover-logo-width: breedte van het woordmerk op de cover, als deel van de
 //   paginabreedte (standaard 35%; andere pagina's houden het kleine logo)
 // - cover-title-dy: bovenkant van het titelblok, als deel van de paginahoogte
+// - cover-title-gap: minimale horizontale afstand van het titelblok tot de
+//   60°-zijde van de logodriehoek en tot de diagonaal, in titelgroottes (em)
 // Overige named args gaan door naar firda-template.
 #let firda-document(
   title: "Firda template-document",
@@ -377,6 +379,7 @@
   cover-balkje-dy: 92%,
   cover-logo-width: 35%,
   cover-title-dy: 25%,
+  cover-title-gap: 1.25,
   outline: true,
   ..opties,
   doc,
@@ -413,7 +416,23 @@
       numbering: none,
       context {
         // posities relatief aan de pagina; de inhoud begint op de bovenmarge
-        place(top + left, dy: page.height * (cover-title-dy / 100%) - margin, block(width: 85%, titelblok))
+        // Titelblok vrij van de logodriehoek en de diagonaal, berekend uit de
+        // geometrie. Driehoek: (0,0), (0,7055·L, 0), (0, 1,222·L), met L de
+        // breedte van het logobestand; de schuine zijde ligt op
+        // x = 0,7055·L − y/√3 en wijkt naar links naarmate y groter wordt, dus
+        // de bovenkant van het titelblok is het krapste punt.
+        let L = page.width * (cover-logo-width / 100%) / 0.75
+        let y0 = page.height * (cover-title-dy / 100%)
+        let gap = cover-title-gap * opties.named().at("title-size", default: titel-grootte)
+        let x-driehoek = 0.7055 * L - y0 / _wortel3
+        let x-links = calc.max(margin, x-driehoek + gap)
+        let breedte = page.width - margin - x-links
+        // De diagonaal (x = c − y/√3) wijkt ook naar links: krapste punt is
+        // de onderkant van het titelblok.
+        let c = page.width * (cover-snijlijn / 100%)
+        let h = measure(block(width: breedte, titelblok)).height
+        breedte = calc.min(breedte, c - (y0 + h) / _wortel3 - gap - x-links)
+        place(top + left, dx: x-links - margin, dy: y0 - margin, block(width: breedte, titelblok))
         if cover-balkje != none {
           let balkje = firda-balkje(cover-balkje, side: right)
           let h = measure(block(width: page.width - 2 * margin, balkje)).height
