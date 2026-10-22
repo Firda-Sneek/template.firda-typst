@@ -37,6 +37,25 @@ foreach ($regel in Get-Content (Join-Path $fontsDir "worksans.sha256")) {
 }
 New-Item -ItemType Directory -Force -Path (Join-Path $repoDir "fonts") | Out-Null
 
+# Larken gevonden (fonts\ of $env:FIRDA_FONT_PATH)? Dan marker fonts\.larken, zodat de
+# mise-tasks --input firda-larken=true meegeven. Larken later toegevoegd? Draai
+# install opnieuw of zet FIRDA_LARKEN=1 (bijv. voor Larken als systeemfont).
+$marker = Join-Path $repoDir "fonts\.larken"
+$larken = $null
+foreach ($d in @((Join-Path $repoDir "fonts"), $env:FIRDA_FONT_PATH)) {
+  if (-not $d -or -not (Test-Path $d -PathType Container)) { continue }
+  $hit = Get-ChildItem -Path $d -Recurse -File -ErrorAction SilentlyContinue |
+    Where-Object { $_.Name -like "larken*" -and $_.Extension -in ".otf", ".ttf", ".otc", ".ttc" } | Select-Object -First 1
+  if ($hit) { $larken = $d }
+}
+if ($larken) {
+  New-Item -ItemType File -Force -Path $marker | Out-Null
+  Write-Host "Larken gevonden in $larken; de mise-tasks gebruiken Larken (--input firda-larken=true)"
+} else {
+  Remove-Item -Force -ErrorAction SilentlyContinue $marker
+  Write-Host "Geen Larken gevonden; koppen in Constantia (Windows) of Libertinus Serif. Zie docs/huisstijl.md"
+}
+
 $dest = Join-Path (Join-Path (Join-Path $pkgRoot "local") $name) $version
 New-Item -ItemType Directory -Force -Path (Split-Path $dest) | Out-Null
 $mode = if ($env:FIRDA_INSTALL_MODE) { $env:FIRDA_INSTALL_MODE } else { "link" }

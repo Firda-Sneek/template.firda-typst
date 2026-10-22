@@ -6,8 +6,11 @@
 typst = "0.15.1"
 
 [vars]
-# Work Sans (assets/fonts), eigen Larken (fonts/, gitignored) en optioneel $FIRDA_FONT_PATH
-fonts = '''--font-path "{{config_root}}/assets/fonts" --font-path "{{config_root}}/fonts"{% if get_env(name="FIRDA_FONT_PATH", default="") != "" %} --font-path "{{ get_env(name="FIRDA_FONT_PATH", default="") }}"{% endif %}'''
+# Work Sans (assets/fonts), eigen Larken (fonts/, gitignored) en optioneel $FIRDA_FONT_PATH.
+# Font-inputs (geen "unknown font family"-warnings voor fonts die er niet zijn):
+# - firda-larken=true als `mise run install` Larken vond (marker fonts/.larken) of FIRDA_LARKEN=1
+# - firda-systeemfonts=true (Constantia/Segoe UI) op Windows of met FIRDA_SYSTEEMFONTS=1
+fonts = '''--font-path "{{config_root}}/assets/fonts" --font-path "{{config_root}}/fonts"{% if get_env(name="FIRDA_FONT_PATH", default="") != "" %} --font-path "{{ get_env(name="FIRDA_FONT_PATH", default="") }}"{% endif %}{% if get_env(name="FIRDA_LARKEN", default="") == "1" or config_root ~ "/fonts/.larken" is file %} --input firda-larken=true{% endif %}{% if os() == "windows" or get_env(name="FIRDA_SYSTEEMFONTS", default="") == "1" %} --input firda-systeemfonts=true{% endif %}'''
 
 [tasks.install]
 description = "Download Work Sans en installeer deze repo als @local/firda-template:<versie> (symlink/junction; FIRDA_INSTALL_MODE=copy voor een kopie)"

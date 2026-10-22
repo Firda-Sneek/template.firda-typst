@@ -22,9 +22,33 @@
 // ---------------------------------------------------------------------------
 // Larken (alleen regular) voor titel, hoofdkoppen, quotes en grote cijfers.
 // Larken is commercieel: iedereen licenseert hem zelf (zie docs/huisstijl.md).
-#let kop-fonts = ("Larken", "Constantia", "Libertinus Serif")
 // Work Sans voor al het andere (meegeleverd in assets/fonts, OFL).
-#let tekst-fonts = ("Work Sans", "Segoe UI", "Libertinus Serif")
+//
+// Typst kan niet zien welke fonts er zijn en waarschuwt bij elke onbekende
+// fontnaam ("unknown font family"). Daarom staan alleen fonts in de lijst die
+// er zijn of die je aanzet:
+// - Larken: --input firda-larken=true, of parameter larken: true. De
+//   mise-tasks geven de input mee als install Larken vond of FIRDA_LARKEN=1.
+// - Constantia en Segoe UI (Office-vervangers): --input
+//   firda-systeemfonts=true, of parameter system-fonts: true. De mise-tasks
+//   doen dat op Windows of met FIRDA_SYSTEEMFONTS=1.
+// Libertinus Serif zit in Typst zelf en is altijd de laatste fallback.
+#let _aan(naam) = lower(sys.inputs.at(naam, default: "")) in ("true", "1", "yes", "ja")
+#let _font-lijsten(larken: auto, system-fonts: auto) = {
+  let l = if larken == auto { _aan("firda-larken") } else { larken }
+  let s = if system-fonts == auto { _aan("firda-systeemfonts") } else { system-fonts }
+  assert(type(l) == bool, message: "larken moet auto, true of false zijn")
+  assert(type(s) == bool, message: "system-fonts moet auto, true of false zijn")
+  (
+    kop: (if l { ("Larken",) } else { () }) + (if s { ("Constantia",) } else { () }) + ("Libertinus Serif",),
+    tekst: ("Work Sans",) + (if s { ("Segoe UI",) } else { () }) + ("Libertinus Serif",),
+  )
+}
+// Standaardlijsten volgens de inputs (zonder inputs: alleen meegeleverde fonts)
+#let kop-fonts = _font-lijsten().kop
+#let tekst-fonts = _font-lijsten().tekst
+// Actuele lijsten; firda-template zet ze volgens larken/system-fonts
+#let _fonts = state("firda-fonts", _font-lijsten())
 
 // Standaardgroottes voor A4
 #let titel-grootte = 36pt
@@ -83,9 +107,14 @@
   subheading-color: leisteenGroen,
   paper: "a4",
   date: auto,
+  larken: auto,
+  system-fonts: auto,
   doc,
 ) = {
   _check-kleur(subheading-color, accentkleuren, "subheading-color")
+  let fl = _font-lijsten(larken: larken, system-fonts: system-fonts)
+  let kop-fonts = fl.kop
+  let tekst-fonts = fl.tekst
 
   set document(title: title, author: authors, date: date)
   set page(
@@ -136,6 +165,8 @@
     link(it.element.location(), it.indented(nr, text(weight: "semibold", it.inner())))
   }
 
+  _fonts.update(fl)
+
   // Tabellen
   show table: set table(stroke: none, inset: 0.75em)
   show table.cell: it => if it.x == 0 or it.y == 0 { strong(it) } else { it }
@@ -169,6 +200,7 @@
   block(above: 1.6em, below: 1.6em, context {
     // Aanhalingsteken ongeveer even hoog als een 'j' (met punt) in de
     // quote-tekst; het teken zelf is ca. 0,28 em hoog.
+    let kop-fonts = _fonts.get().kop
     let h-j = measure(text(font: kop-fonts, size: size, top-edge: "bounds", bottom-edge: "bounds", "j")).height
     let teken-grootte = h-j / 0.28
     let teken = pdf.artifact(block(height: h-j, below: 0.6em, place(top + left, text(
@@ -189,9 +221,9 @@
 // Groot getal (infographics): Larken-cijfer met bijschrift in Work Sans
 #let firda-getal(getal, bijschrift: none, color: leisteenGroen, size: titel-grootte * 1.6) = {
   _check-kleur(color, (leisteenGroen, morgendauwBlauw, zowatZwart), "firda-getal")
-  box(stack(
+  context box(stack(
     spacing: 0.4em,
-    text(font: kop-fonts, weight: "regular", size: size, fill: color, top-edge: "cap-height", getal),
+    text(font: _fonts.get().kop, weight: "regular", size: size, fill: color, top-edge: "cap-height", getal),
     if bijschrift != none { text(size: 0.9em, bijschrift) },
   ))
 }
@@ -319,7 +351,7 @@
   block(width: 100%, above: 1.4em, below: 1.4em, layout(ruimte => context {
     let links = here().position().x // afstand van papierrand tot dit blok
     let rechts = page.width - links - ruimte.width
-    let tekst = text(font: tekst-fonts, weight: "medium", fill: zowatZwart, body)
+    let tekst = text(font: _fonts.get().tekst, weight: "medium", fill: zowatZwart, body)
     let max-b = ruimte.width * (max-width / 100%)
     let tb = calc.min(measure(tekst).width, max-b)
     let th = measure(block(width: tb, tekst)).height

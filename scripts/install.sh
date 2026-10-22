@@ -49,6 +49,24 @@ while read -r hash file; do
 done < "$fonts_dir/worksans.sha256"
 mkdir -p "$repo_dir/fonts"
 
+# Larken gevonden (fonts/ of $FIRDA_FONT_PATH)? Dan marker fonts/.larken, zodat de
+# mise-tasks --input firda-larken=true meegeven. Larken later toegevoegd? Draai
+# install opnieuw of zet FIRDA_LARKEN=1 (bijv. voor Larken als systeemfont).
+larken=""
+for d in "$repo_dir/fonts" "${FIRDA_FONT_PATH:-}"; do
+  [ -n "$d" ] && [ -d "$d" ] || continue
+  if find "$d" -type f \( -iname 'larken*.otf' -o -iname 'larken*.ttf' -o -iname 'larken*.otc' -o -iname 'larken*.ttc' \) 2>/dev/null | grep -q .; then
+    larken="$d"
+  fi
+done
+if [ -n "$larken" ]; then
+  : > "$repo_dir/fonts/.larken"
+  echo "Larken gevonden in $larken; de mise-tasks gebruiken Larken (--input firda-larken=true)"
+else
+  rm -f "$repo_dir/fonts/.larken"
+  echo "Geen Larken gevonden; koppen in Libertinus Serif (Windows: Constantia). Zie docs/huisstijl.md"
+fi
+
 dest="$pkg_root/local/$name/$version"
 mkdir -p "$(dirname "$dest")"
 
