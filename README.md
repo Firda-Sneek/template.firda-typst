@@ -1,7 +1,7 @@
 # firda-template
 
 Typst-package met de Firda-huisstijl voor documenten van de opleiding Software Developer.
-Package: `@local/firda-template:0.2.4` (versie staat in `typst.toml`).
+Package: `@local/firda-template:0.3.0` (versie staat in `typst.toml`).
 Huisstijlregels en hoe de template ze toepast: [`docs/huisstijl.md`](docs/huisstijl.md).
 
 Auteur: Sven Imholz
@@ -54,7 +54,7 @@ Eerste keer in deze map? Dan vraagt mise om de config te vertrouwen (`mise trust
 ## Gebruik
 
 ```typst
-#import "@local/firda-template:0.2.4" as template
+#import "@local/firda-template:0.3.0" as template
 
 #show: template.firda-document.with(
   title: "Mijn document",
@@ -79,24 +79,44 @@ Eerste keer in deze map? Dan vraagt mise om de config te vertrouwen (`mise trust
 | `firda-document` | Titelpagina (optioneel cover; `subtitle` staat dan in het gele balkje), auteurs, datum, inhoudsopgave |
 | `firda-briefing` | Opdrachtbriefing voor studenten met tabel `gegevens: (Leerlevel: "3", ...)` |
 | `firda-docentblad` | Docentblad, op elke pagina gemarkeerd als alleen voor docenten |
+| `firda-lesbeschrijving(data)` | Lesbeschrijvingsformulier (PDG, NHL Stenden) uit een YAML-dictionary, zie [Lesbeschrijving](#lesbeschrijving) |
 | `firda-intro`, `firda-subtitel`, `firda-quote`, `firda-getal` | Typografische elementen |
 | `firda-diagonaal-vlak`, `firda-diagonale-lijn`, `firda-balkje` | Opmaakelementen (60°, zie docs) |
 
 Zie `voorbeeld.typ` en `voorbeelden/` voor alle elementen.
 **Deprecated:** `firda_template`, `firda_document`, `firda_logo` en `firda_logo_met_driehoek` werken nog als alias, maar gebruik de kebab-case namen.
 
+## Lesbeschrijving
+
+`firda-lesbeschrijving(data)` (module `lesbeschrijving.typ`) maakt het lesbeschrijvingsformulier van de PDG (NHL Stenden) in de huisstijl, gevuld uit YAML:
+
+```typst
+#import "@local/firda-template:0.3.0": firda-lesbeschrijving
+#firda-lesbeschrijving(yaml("/lessen/2026-11-03-pdo-en-sqlite.yaml"))
+```
+
+- **Cover** met titel en in het gele balkje `Lesbeschrijving · <klas> · <datum>`.
+- **Blad 1 "Lesbeschrijvingsformulier":** lesgegevens (naam, datum, klas/groep, vak/module, lesnummer, duur, lokaal, mentor/werkplekbegeleider), de kopregel Betekenissen | Beginsituatie | Doel en activiteit(en) met de hulptekst van het formulier, en de vakken Betekenis, Beginsituatie, Doel, Persoonlijk leerdoel, Gebruikte bronnen (boeken, naslagwerken, methoden). Namen en volgorde zoals het origineel.
+- **Blad 2 "Ontwerp":** tabel Tijd | Ontwerp van de activiteit | Didactische werkvormen en leerlingactiviteiten | Organisatie en middelen, met de fasen Inleiding, Kern en Afsluiting. Per fase een lijst stappen (`tijd`, `activiteit`, `werkvorm`, `organisatie`). De tabel breekt over pagina's met herhaalde kop. Tijden als `10 min` of `09:00–09:10` geven een totaal per fase en per les.
+- **Verplicht:** `titel` en `datum`; ontbreekt er een, dan een panic met de veldnaam. Onbekende velden (typfouten) geven ook een panic.
+- **Leeg = invulbaar:** een leeg veld wordt een vak met schrijflijnen; een leeg YAML-bestand geeft een printbaar leeg formulier (de vakken van blad 1 vullen samen precies de pagina).
+- **Instellingen** (in YAML of als argument): `doelgroep` (standaard `"studenten"`, vervangt "kinderen" in de hulptekst), `toon-hulptekst` (standaard `true`: het formulier is voorgeschreven en de hulptekst helpt bij invullen en beoordelen), `ontwerp-liggend` (standaard `false`: staand zoals het formulier; vier kolommen passen goed), `subtitel`.
+- Sjabloon met uitleg per veld: [`sjablonen/lesbeschrijving.yaml`](sjablonen/lesbeschrijving.yaml); voorbeeld: [`voorbeelden/lesbeschrijving.yaml`](voorbeelden/lesbeschrijving.yaml) (PDO + SQLite). `mise run compile` maakt beide als PDF.
+- **Automatisch genereren, nieuwe les maken:** in de repo [lesvoorbereidingen](https://github.com/Firda-Sneek/lesvoorbereidingen) (`mise run nieuwe-les`, `les`, `lessen`, `lessen-watch`, ook op Windows). Typst leest YAML alleen binnen `--root`, dus de lessen staan in die repo en een kleine wrapper `les.typ` leest `--input bestand=...`.
+
 ## Gebruikt door
 
 | Repo | Versie |
 |---|---|
-| [jaarplanning](https://github.com/Firda-Sneek/jaarplanning) | `0.2.4` |
-| [projectopdrachtgenerator](https://github.com/Firda-Sneek/projectopdrachtgenerator) | `0.2.4` |
-| [projectdocumentatie](https://github.com/Firda-Sneek/projectdocumentatie) | `0.2.4` |
+| [jaarplanning](https://github.com/Firda-Sneek/jaarplanning) | `0.3.0` |
+| [projectopdrachtgenerator](https://github.com/Firda-Sneek/projectopdrachtgenerator) | `0.3.0` |
+| [projectdocumentatie](https://github.com/Firda-Sneek/projectdocumentatie) | `0.3.0` |
+| [lesvoorbereidingen](https://github.com/Firda-Sneek/lesvoorbereidingen) | `0.3.0` |
 
 ## Nieuwe versie
 
 1. Verhoog `version` in `typst.toml`.
-2. Tag de release met dezelfde versie, bijvoorbeeld `git tag v0.2.4 <sha> && git push origin v0.2.4`.
+2. Tag de release met dezelfde versie, bijvoorbeeld `git tag v0.3.0 <sha> && git push origin v0.3.0`.
 3. Vul [`CHANGELOG.md`](CHANGELOG.md) aan.
 4. Werk de imports in de consumers bij (`@local/firda-template:<versie>`) en deze tabel.
 
@@ -109,3 +129,4 @@ Project [Typst-tooling Firda](https://github.com/Firda-Sneek/planning/issues/5) 
 - [jaarplanning](https://github.com/Firda-Sneek/jaarplanning): consumer
 - [projectopdrachtgenerator](https://github.com/Firda-Sneek/projectopdrachtgenerator): consumer
 - [projectdocumentatie](https://github.com/Firda-Sneek/projectdocumentatie): consumer (handleidingen projectdocumentatie; ook package voor de bijlagen van projectopdrachtgenerator)
+- [lesvoorbereidingen](https://github.com/Firda-Sneek/lesvoorbereidingen): consumer (lesbeschrijvingen uit YAML)

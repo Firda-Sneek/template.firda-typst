@@ -2,6 +2,13 @@
 
 Versies van `@local/firda-template`. Tag elke versie als `v<versie>`.
 
+## 0.3.0
+
+- **Lesbeschrijvingsformulier:** nieuwe functie `firda-lesbeschrijving(data)` in een eigen module (`lesbeschrijving.typ`). Maakt het lesbeschrijvingsformulier van de PDG (NHL Stenden) uit een YAML-dictionary: cover met `Lesbeschrijving · <klas> · <datum>` in het balkje; blad 1 met lesgegevens, de kopregel met hulptekst en de vakken Betekenis t/m Gebruikte bronnen; blad 2 "Ontwerp" met de fasen Inleiding, Kern en Afsluiting (herhaalde tabelkop, totaaltijd per fase en per les). Verplicht: `titel` en `datum` (panic met veldnaam); lege velden worden vakken met schrijflijnen, een leeg YAML-bestand geeft een leeg formulier. Instellingen `doelgroep` ("studenten"), `toon-hulptekst` (true), `ontwerp-liggend` (false), `subtitel`.
+- `sjablonen/lesbeschrijving.yaml` (leeg, met uitleg per veld) en voorbeeld `voorbeelden/lesbeschrijving.yaml` (PDO + SQLite). `mise run compile` maakt ook de voorbeeldles en het lege formulier.
+- **Entrypoint is nu `lib.typ`** (alles uit `template.typ` plus `firda-lesbeschrijving`); imports via `@local/firda-template:0.3.0` werken zoals voorheen.
+- Nieuwe repo [lesvoorbereidingen](https://github.com/Firda-Sneek/lesvoorbereidingen) met de mise-tasks `nieuwe-les`, `les`, `lessen` en `lessen-watch` (bash en PowerShell).
+
 ## 0.2.4
 
 - **Meer ruimte rond het cover-balkje:** `cover-balkje-marge` standaard 3 cm horizontaal tot de snijlijn (loodrecht ca. 2,6 cm), was 0,7 cm. Nieuwe parameter `cover-balkje-onderrand` (standaard 1,65 cm, gelijk aan de standaardpositie van een balkje van één regel op 92%): een hoger balkje schuift omhoog in plaats van dichter bij de onderrand te komen (was 1 cm). Een subtitel die niet past breekt over meer regels. Korte subtitels (bv. "Handleiding projectdocumentatie") veranderen niet.

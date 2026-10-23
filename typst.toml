@@ -1,7 +1,7 @@
 [package]
 name = "firda-template"
-version = "0.2.4"
-entrypoint = "template.typ"
+version = "0.3.0"
+entrypoint = "lib.typ"
 authors = ["Sven Imholz"]
 license = "MIT"
 description = "Template voor documenten met een Firda Huisstijl"
