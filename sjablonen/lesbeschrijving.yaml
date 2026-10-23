@@ -1,0 +1,44 @@
+# Lesbeschrijving (PDG-formulier) – sjabloon. Auteur: Sven Imholz
+# Kopieer naar lessen/<naam>.yaml en vul in; `mise run les -- lessen/<naam>.yaml`.
+# Leeg veld = leeg vak met lijnen op de PDF. Dit bestand zoals het is (alles
+# leeg) geeft een printbaar leeg formulier.
+# Tekst over meerdere regels: gebruik `|` en een lege regel tussen alinea's.
+# Een lijst (- ...) wordt een opsomming.
+
+# --- Lesgegevens (verplicht zodra je iets invult: titel en datum) ---
+titel:          # verplicht, bv. "PDO en SQLite: formulierdata opslaan"
+datum:          # verplicht, bv. 2026-11-03 (wordt 03-11-2026) of "di 3 nov"
+naam:           # standaard Sven Imholz
+klas:           # klas/groep, bv. SD1A
+vak:            # vak/module
+lesnummer:      # bv. 6
+duur:           # bv. 120 min
+lokaal:
+mentor:         # mentor/werkplekbegeleider
+
+# --- Instellingen (optioneel) ---
+doelgroep:      # vervangt "kinderen" in de hulpteksten; standaard studenten
+toon-hulptekst: # true/false; standaard true (hulptekst van het formulier tonen)
+ontwerp-liggend: # true = blad Ontwerp liggend (A4 landscape); standaard false (staand, zoals het formulier)
+subtitel:       # tekst in het gele balkje; standaard "Lesbeschrijving · <klas> · <datum>"
+
+# --- Blad 1: Lesbeschrijvingsformulier ---
+betekenis:      # De aan te bieden activiteiten hebben naar mijn idee de volgende betekenis voor studenten
+beginsituatie:  # Wat weten en kunnen de studenten al? Relatie met het doel; raadpleeg je mentor
+doel:           # Wat beheersen de studenten aan het eind? SMART
+persoonlijk-leerdoel:
+bronnen:        # boeken, naslagwerken, methoden (tekst of lijst)
+
+# --- Blad 2: Ontwerp ---
+# Per fase een lijst met stappen. tijd: "10 min" of "09:00–09:10"; zijn alle
+# tijden in een fase te lezen, dan komt het totaal per fase en per les erbij.
+# activiteit = ontwerp van de activiteit, werkvorm = didactische werkvormen en
+# leerlingactiviteiten, organisatie = organisatie en middelen.
+ontwerp:
+  inleiding:
+    # - tijd: 5 min
+    #   activiteit: ...
+    #   werkvorm: ...
+    #   organisatie: ...
+  kern:
+  afsluiting:

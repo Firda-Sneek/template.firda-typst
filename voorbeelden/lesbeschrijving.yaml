@@ -1,0 +1,73 @@
+# Voorbeeldles: PDO + SQLite (eerstejaars Software Development). Auteur: Sven Imholz
+titel: "PDO en SQLite: formulierdata opslaan"
+datum: 2026-11-03
+naam: Sven Imholz
+klas: SD1
+vak: Software Development – PHP back-end
+lesnummer: 6
+duur: 120 min
+lokaal:
+mentor:
+
+betekenis: |
+  Bijna elke webapp bewaart gegevens. Tot nu toe verdwijnt wat studenten in hun formulier typen na een refresh; in deze les "onthoudt" hun eigen app het voor het eerst.
+
+  Ze leren de basis die ze in elk volgend project gebruiken (gastenboek, reserveringen, webshop) en zien meteen waarom veilig werken met een database (prepared statements) ertoe doet.
+beginsituatie: |
+  Studenten kunnen een HTML-formulier maken, met POST versturen en de waarden in PHP uitlezen via $_POST. Ze kennen variabelen, arrays en foreach.
+
+  Ze hebben nog geen SQL geschreven; een enkeling heeft phpMyAdmin gezien. SQLite is gekozen omdat er geen server nodig is: één bestand, werkt direct in hun eigen PHP-omgeving. Het doel bouwt dus voort op hun formulier van les 5.
+doel: |
+  Aan het eind van deze les (120 min) slaat elke student de invoer van een eigen HTML-formulier met PHP en PDO op in een SQLite-database (CREATE TABLE en INSERT met een prepared statement) en toont alle opgeslagen rijen met SELECT op een pagina. Aangetoond met een werkende demo bij de docent en een exit ticket met minstens 2 van de 3 vragen goed.
+persoonlijk-leerdoel: |
+  Ik wissel live coding af met korte checks (duim/wisbordje na elke stap), zodat ik weet of de groep mee is, en ik geef nooit langer dan 10 minuten achter elkaar instructie.
+bronnen:
+  - "PHP Manual – PDO: https://www.php.net/manual/en/book.pdo.php"
+  - "PHP Manual – PDO::prepare: https://www.php.net/manual/en/pdo.prepare.php"
+  - "SQLite – CREATE TABLE en datatypes: https://www.sqlite.org/lang_createtable.html"
+  - "Eigen starter-repo les 6 (formulier uit les 5)"
+
+ontwerp:
+  inleiding:
+    - tijd: 5 min
+      activiteit: Welkom, lesdoel en planning op het bord.
+      werkvorm: Klassikaal; studenten openen hun formulier van les 5.
+      organisatie: Beamer, lesdoel op het bord.
+    - tijd: 10 min
+      activiteit: "Probleem: vul het formulier in, refresh, data weg. Waar moet het heen? Van formulier naar database."
+      werkvorm: Onderwijsleergesprek; demo in de browser.
+      organisatie: Beamer, eigen formulier (starter-repo).
+  kern:
+    - tijd: 10 min
+      activiteit: "Formulier naar kolommen: elk veld wordt een kolom (naam, email, bericht) plus id en aangemaakt_op; datatypes INTEGER en TEXT."
+      werkvorm: Samen op het bord; studenten tekenen de tabel voor hun eigen formulier.
+      organisatie: Whiteboard, papier.
+    - tijd: 10 min
+      activiteit: "PDO openen: new PDO('sqlite:' . __DIR__ . '/data.db') met ERRMODE_EXCEPTION, in een apart db.php."
+      werkvorm: Live coding, studenten typen mee; duimcheck.
+      organisatie: Laptop + beamer, VS Code.
+    - tijd: 10 min
+      activiteit: CREATE TABLE IF NOT EXISTS met de kolommen van het bord; data.db verschijnt in de map.
+      werkvorm: Live coding, studenten typen mee.
+      organisatie: Laptop, DB Browser for SQLite om te kijken.
+    - tijd: 15 min
+      activiteit: "INSERT met een prepared statement en named placeholders (:naam). Korte demo waarom string-concatenatie gevaarlijk is (SQL injection)."
+      werkvorm: Live coding en demo; wisbordje-vraag "waar zit het lek?".
+      organisatie: Beamer, wisbordjes.
+    - tijd: 10 min
+      activiteit: SELECT * met fetchAll(PDO::FETCH_ASSOC), foreach naar een HTML-lijst, uitvoer met htmlspecialchars.
+      werkvorm: Live coding, studenten typen mee.
+      organisatie: Laptop + beamer.
+    - tijd: 40 min
+      activiteit: "Hands-on: eigen formulier opslaan en tonen (tabel ontwerpen, CREATE, INSERT, SELECT). Klaar? Extra: sorteer op datum of voeg DELETE toe."
+      werkvorm: Zelfstandig of in tweetallen; docent loopt rond en tekent demo's af.
+      organisatie: Laptops, opdrachtkaart, starter-repo.
+  afsluiting:
+    - tijd: 5 min
+      activiteit: "Exit ticket: 3 vragen (wat doet prepare, waarom placeholders, welke SQL voor ophalen)."
+      werkvorm: Individueel, digitaal.
+      organisatie: Formulier in de ELO.
+    - tijd: 5 min
+      activiteit: Terugblik op het lesdoel; vooruitblik op UPDATE en DELETE; commit en push.
+      werkvorm: Klassikaal.
+      organisatie: Beamer, Git.
