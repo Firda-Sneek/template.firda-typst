@@ -1,7 +1,7 @@
 # firda-template
 
 Typst-package met de Firda-huisstijl voor documenten van de opleiding Software Developer.
-Package: `@local/firda-template:0.3.0` (versie staat in `typst.toml`).
+Package: `@local/firda-template:0.3.1` (versie staat in `typst.toml`).
 Huisstijlregels en hoe de template ze toepast: [`docs/huisstijl.md`](docs/huisstijl.md).
 
 Auteur: Sven Imholz
@@ -54,7 +54,7 @@ Eerste keer in deze map? Dan vraagt mise om de config te vertrouwen (`mise trust
 ## Gebruik
 
 ```typst
-#import "@local/firda-template:0.3.0" as template
+#import "@local/firda-template:0.3.1" as template
 
 #show: template.firda-document.with(
   title: "Mijn document",
@@ -91,13 +91,27 @@ Zie `voorbeeld.typ` en `voorbeelden/` voor alle elementen.
 `firda-lesbeschrijving(data)` (module `lesbeschrijving.typ`) maakt het lesbeschrijvingsformulier van de PDG (NHL Stenden) in de huisstijl, gevuld uit YAML:
 
 ```typst
-#import "@local/firda-template:0.3.0": firda-lesbeschrijving
+#import "@local/firda-template:0.3.1": firda-lesbeschrijving
 #firda-lesbeschrijving(yaml("/lessen/2026-11-03-pdo-en-sqlite.yaml"))
 ```
 
 - **Cover** met titel en in het gele balkje `Lesbeschrijving · <klas> · <datum>`.
 - **Blad 1 "Lesbeschrijvingsformulier":** lesgegevens (naam, datum, klas/groep, vak/module, lesnummer, duur, lokaal, mentor/werkplekbegeleider), de kopregel Betekenissen | Beginsituatie | Doel en activiteit(en) met de hulptekst van het formulier, en de vakken Betekenis, Beginsituatie, Doel, Persoonlijk leerdoel, Gebruikte bronnen (boeken, naslagwerken, methoden). Namen en volgorde zoals het origineel.
 - **Blad 2 "Ontwerp":** tabel Tijd | Ontwerp van de activiteit | Didactische werkvormen en leerlingactiviteiten | Organisatie en middelen, met de fasen Inleiding, Kern en Afsluiting. Per fase een lijst stappen (`tijd`, `activiteit`, `werkvorm`, `organisatie`). De tabel breekt over pagina's met herhaalde kop. Tijden als `10 min` of `09:00–09:10` geven een totaal per fase en per les.
+- **Differentiatie per stap** (optioneel): onder de activiteit, zonder extra kolom. Leeg of weg = niets.
+
+  ```yaml
+  ontwerp:
+    kern:
+      - tijd: 40 min
+        activiteit: "Hands-on: eigen formulier opslaan en tonen."
+        werkvorm: Zelfstandig of in tweetallen.
+        organisatie: Laptops, starter-repo.
+        differentiatie:            # of gewoon tekst: differentiatie: "..."
+          basis: Eigen formulier opslaan en alle rijen tonen.
+          ondersteuning: Starter met een ingevulde CREATE TABLE.
+          uitdaging: UPDATE/DELETE toevoegen of sorteren met ORDER BY.
+  ```
 - **Verplicht:** `titel` en `datum`; ontbreekt er een, dan een panic met de veldnaam. Onbekende velden (typfouten) geven ook een panic.
 - **Leeg = invulbaar:** een leeg veld wordt een vak met schrijflijnen; een leeg YAML-bestand geeft een printbaar leeg formulier (de vakken van blad 1 vullen samen precies de pagina).
 - **Instellingen** (in YAML of als argument): `doelgroep` (standaard `"studenten"`, vervangt "kinderen" in de hulptekst), `toon-hulptekst` (standaard `true`: het formulier is voorgeschreven en de hulptekst helpt bij invullen en beoordelen), `ontwerp-liggend` (standaard `false`: staand zoals het formulier; vier kolommen passen goed), `subtitel`.
@@ -108,15 +122,15 @@ Zie `voorbeeld.typ` en `voorbeelden/` voor alle elementen.
 
 | Repo | Versie |
 |---|---|
-| [jaarplanning](https://github.com/Firda-Sneek/jaarplanning) | `0.3.0` |
-| [projectopdrachtgenerator](https://github.com/Firda-Sneek/projectopdrachtgenerator) | `0.3.0` |
-| [projectdocumentatie](https://github.com/Firda-Sneek/projectdocumentatie) | `0.3.0` |
-| [lesvoorbereidingen](https://github.com/Firda-Sneek/lesvoorbereidingen) | `0.3.0` |
+| [jaarplanning](https://github.com/Firda-Sneek/jaarplanning) | `0.3.1` |
+| [projectopdrachtgenerator](https://github.com/Firda-Sneek/projectopdrachtgenerator) | `0.3.1` |
+| [projectdocumentatie](https://github.com/Firda-Sneek/projectdocumentatie) | `0.3.1` |
+| [lesvoorbereidingen](https://github.com/Firda-Sneek/lesvoorbereidingen) | `0.3.1` |
 
 ## Nieuwe versie
 
 1. Verhoog `version` in `typst.toml`.
-2. Tag de release met dezelfde versie, bijvoorbeeld `git tag v0.3.0 <sha> && git push origin v0.3.0`.
+2. Tag de release met dezelfde versie, bijvoorbeeld `git tag v0.3.1 <sha> && git push origin v0.3.1`.
 3. Vul [`CHANGELOG.md`](CHANGELOG.md) aan.
 4. Werk de imports in de consumers bij (`@local/firda-template:<versie>`) en deze tabel.
 

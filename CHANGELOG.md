@@ -2,6 +2,11 @@
 
 Versies van `@local/firda-template`. Tag elke versie als `v<versie>`.
 
+## 0.3.1
+
+- **Differentiatie per stap** in de Ontwerp-tabel van `firda-lesbeschrijving`: optioneel veld `differentiatie` per stap, als tekst (of lijst) of per niveau (`basis`, `ondersteuning`, `uitdaging`). Staat als afgebakend blokje (gele lijn links, labels in leisteen groen semibold) onder de activiteit in de kolom "Ontwerp van de activiteit"; geen extra kolom, de 4 kolommen van het formulier blijven. Leeg of ontbrekend: niets. Onbekende niveaus geven een duidelijke fout.
+- Sjabloon en voorbeeldles (PDO + SQLite) aangevuld.
+
 ## 0.3.0
 
 - **Lesbeschrijvingsformulier:** nieuwe functie `firda-lesbeschrijving(data)` in een eigen module (`lesbeschrijving.typ`). Maakt het lesbeschrijvingsformulier van de PDG (NHL Stenden) uit een YAML-dictionary: cover met `Lesbeschrijving · <klas> · <datum>` in het balkje; blad 1 met lesgegevens, de kopregel met hulptekst en de vakken Betekenis t/m Gebruikte bronnen; blad 2 "Ontwerp" met de fasen Inleiding, Kern en Afsluiting (herhaalde tabelkop, totaaltijd per fase en per les). Verplicht: `titel` en `datum` (panic met veldnaam); lege velden worden vakken met schrijflijnen, een leeg YAML-bestand geeft een leeg formulier. Instellingen `doelgroep` ("studenten"), `toon-hulptekst` (true), `ontwerp-liggend` (false), `subtitel`.
