@@ -1,7 +1,7 @@
-// Voorbeeld- en testdocument voor de firda-template (huisstijl 0.3.0).
+// Voorbeeld- en testdocument voor de firda-template (huisstijl 0.3.1).
 // Importeert de template direct uit deze repo, zodat `mise run watch`
 // wijzigingen in template.typ meteen laat zien.
-// In een ander project: #import "@local/firda-template:0.3.0" as template
+// In een ander project: #import "@local/firda-template:0.3.1" as template
 // Auteur: Sven Imholz
 #import "/template.typ" as template: leisteenGroen, morgendauwBlauw, keiGrijs, levendigGeel
 

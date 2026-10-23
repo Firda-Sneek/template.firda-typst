@@ -41,6 +41,7 @@ ontwerp:
     - tijd: 10 min
       activiteit: "Formulier naar kolommen: elk veld wordt een kolom (naam, email, bericht) plus id en aangemaakt_op; datatypes INTEGER en TEXT."
       werkvorm: Samen op het bord; studenten tekenen de tabel voor hun eigen formulier.
+      differentiatie: "Wie vastloopt krijgt een uitgewerkt voorbeeld (gastenboek) om na te tekenen."
       organisatie: Whiteboard, papier.
     - tijd: 10 min
       activiteit: "PDO openen: new PDO('sqlite:' . __DIR__ . '/data.db') met ERRMODE_EXCEPTION, in een apart db.php."
@@ -53,14 +54,21 @@ ontwerp:
     - tijd: 15 min
       activiteit: "INSERT met een prepared statement en named placeholders (:naam). Korte demo waarom string-concatenatie gevaarlijk is (SQL injection)."
       werkvorm: Live coding en demo; wisbordje-vraag "waar zit het lek?".
+      differentiatie:
+        ondersteuning: Spiekbriefje met de drie stappen prepare, execute en fetch.
+        uitdaging: Zelf de injection-demo uitbreiden met een tweede aanval en uitleggen waarom prepare die tegenhoudt.
       organisatie: Beamer, wisbordjes.
     - tijd: 10 min
       activiteit: SELECT * met fetchAll(PDO::FETCH_ASSOC), foreach naar een HTML-lijst, uitvoer met htmlspecialchars.
       werkvorm: Live coding, studenten typen mee.
       organisatie: Laptop + beamer.
     - tijd: 40 min
-      activiteit: "Hands-on: eigen formulier opslaan en tonen (tabel ontwerpen, CREATE, INSERT, SELECT). Klaar? Extra: sorteer op datum of voeg DELETE toe."
+      activiteit: "Hands-on: eigen formulier opslaan en tonen (tabel ontwerpen, CREATE, INSERT, SELECT)."
       werkvorm: Zelfstandig of in tweetallen; docent loopt rond en tekent demo's af.
+      differentiatie:
+        basis: Eigen formulier opslaan en alle rijen tonen.
+        ondersteuning: Starter met een ingevulde CREATE TABLE en db.php; alleen INSERT en SELECT zelf schrijven.
+        uitdaging: UPDATE of DELETE per rij toevoegen, of sorteren op datum met ORDER BY.
       organisatie: Laptops, opdrachtkaart, starter-repo.
   afsluiting:
     - tijd: 5 min

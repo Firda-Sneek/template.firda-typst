@@ -34,11 +34,17 @@ bronnen:        # boeken, naslagwerken, methoden (tekst of lijst)
 # tijden in een fase te lezen, dan komt het totaal per fase en per les erbij.
 # activiteit = ontwerp van de activiteit, werkvorm = didactische werkvormen en
 # leerlingactiviteiten, organisatie = organisatie en middelen.
+# differentiatie (optioneel, per stap): komt onder de activiteit, geen extra
+# kolom. Tekst, of per niveau basis/ondersteuning/uitdaging. Leeg = niets.
 ontwerp:
   inleiding:
     # - tijd: 5 min
     #   activiteit: ...
     #   werkvorm: ...
     #   organisatie: ...
+    #   differentiatie: ...            # of per niveau:
+    #   differentiatie:
+    #     ondersteuning: starter met ingevulde CREATE TABLE
+    #     uitdaging: UPDATE/DELETE toevoegen of sorteren
   kern:
   afsluiting:

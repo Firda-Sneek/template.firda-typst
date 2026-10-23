@@ -25,7 +25,9 @@
   "betekenis", "beginsituatie", "doel", "persoonlijk-leerdoel", "bronnen", "ontwerp",
 )
 #let _fasen = (("inleiding", "Inleiding"), ("kern", "Kern"), ("afsluiting", "Afsluiting"))
-#let _velden-stap = ("tijd", "activiteit", "werkvorm", "organisatie")
+#let _kolommen-stap = ("tijd", "activiteit", "werkvorm", "organisatie")
+#let _velden-stap = _kolommen-stap + ("differentiatie",)
+#let _niveaus = (("basis", "Basis"), ("ondersteuning", "Ondersteuning"), ("uitdaging", "Uitdaging"))
 
 #let _leeg(w) = (
   w == none or w == "" or w == () or w == (:) or (type(w) == str and w.trim() == "")
@@ -167,6 +169,16 @@
           panic("firda-lesbeschrijving: onbekend veld '" + k + "' in ontwerp." + fase + " stap " + str(i + 1) + ". Toegestaan: " + _velden-stap.join(", "))
         }
       }
+      let d = stap.at("differentiatie", default: none)
+      if type(d) == dictionary {
+        for k in d.keys() {
+          if k not in _niveaus.map(n => n.at(0)) {
+            panic("firda-lesbeschrijving: onbekend niveau '" + k + "' in ontwerp." + fase + " stap " + str(i + 1) + " differentiatie. Toegestaan: basis, ondersteuning, uitdaging")
+          }
+        }
+      } else if d != none and type(d) not in (str, array) {
+        panic("firda-lesbeschrijving: differentiatie in ontwerp." + fase + " stap " + str(i + 1) + " moet tekst, een lijst of (basis/ondersteuning/uitdaging) zijn")
+      }
     }
     s.filter(stap => not _alles-leeg(stap))
   }
@@ -256,6 +268,31 @@
   let blad2 = {
     heading(level: 1)[Ontwerp]
     let cel(v) = if _leeg(v) { [] } else { _inhoud(v) }
+    // Differentiatie: afgebakend blokje onder de activiteit (geen extra kolom).
+    // Tekst/lijst: label "Differentiatie"; dict: per niveau "Ondersteuning: ...".
+    let differentiatie(d) = {
+      if _alles-leeg(d) { return none }
+      let label(t) = text(weight: "semibold", fill: leisteenGroen, t)
+      let regels = if type(d) == dictionary {
+        _niveaus.filter(((k, _)) => not _alles-leeg(d.at(k, default: none))).map(((k, naam)) => {
+          let w = d.at(k)
+          if type(w) == array { [#label(naam + ":") #list(..w.map(_tekst))] } else { [#label(naam + ":") #_tekst(w)] }
+        })
+      } else {
+        (if type(d) == array { [#label[Differentiatie:] #list(..d.map(_tekst))] } else { [#label[Differentiatie:] #_tekst(d)] },)
+      }
+      block(
+        above: 0.7em,
+        width: 100%,
+        inset: (left: 0.5em, y: 0.1em),
+        stroke: (left: 2pt + levendigGeel),
+        {
+          set text(size: 0.92em)
+          set list(spacing: 0.35em)
+          regels.map(r => block(above: 0.45em, below: 0.45em, r)).join()
+        },
+      )
+    }
     let hoogte = (inleiding: 4cm, kern: 8.5cm, afsluiting: 4cm)
     let rijen = ()
     let totaal = 0
@@ -271,7 +308,10 @@
       } else {
         for st in s {
           // afbreken alleen in de smalle kolommen (code in de activiteit niet)
-          rijen += _velden-stap.map(k => text(hyphenate: k in ("werkvorm", "organisatie"), cel(st.at(k, default: none))))
+          rijen += _kolommen-stap.map(k => text(hyphenate: k in ("werkvorm", "organisatie"), {
+            cel(st.at(k, default: none))
+            if k == "activiteit" { differentiatie(st.at("differentiatie", default: none)) }
+          }))
         }
       }
     }
