@@ -135,6 +135,10 @@ Alle schuine lijnen lopen onder **+60°** (oplopend naar rechts), afgeleid van d
 - Op het docentblad valt de driehoek samen met de verticale band.
 - Decoratief: driehoek en nummer zijn als artifact (paginering) gemarkeerd.
 
+### Lesbeschrijvingsformulier
+
+`firda-lesbeschrijving(data)` volgt het PDG-formulier van NHL Stenden (veldnamen, volgorde en hulptekst ongewijzigd, "kinderen" wordt `doelgroep`, standaard "studenten") in de huisstijl: cover met de subtitel in het gele balkje, Work Sans voor tekst en labels (semibold, leisteen groen), dunne jade grijsgroene lijnen, kopregels in jade grijsgroen en faseregels lichter. Blad Ontwerp staat standaard staand (`ontwerp-liggend: true` voor liggend). Schrijflijnen in lege vakken zijn PDF-artifacts. Zie de README.
+
 ## Formaat en parameters
 
 A4 is het uitgangspunt (`paper: "a4"`, marges 3 cm). Er is geen formeel grid. Tekstgroottes zijn niet vastgelegd; de standaard is:

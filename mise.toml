@@ -18,11 +18,13 @@ run = "sh scripts/install.sh"
 run_windows = "powershell -NoProfile -ExecutionPolicy Bypass -File scripts\\install.ps1"
 
 [tasks.compile]
-description = "Compileer voorbeeld.typ en voorbeelden/*.typ naar out/ (PDF/UA-1)"
+description = "Compileer voorbeeld.typ en voorbeelden/*.typ naar out/ (PDF/UA-1), incl. lesbeschrijving en leeg formulier"
 run = [
   "typst compile {{vars.fonts}} --root . --pdf-standard ua-1 voorbeeld.typ out/voorbeeld.pdf",
   "typst compile {{vars.fonts}} --root . --pdf-standard ua-1 voorbeelden/briefing.typ out/briefing.pdf",
   "typst compile {{vars.fonts}} --root . --pdf-standard ua-1 voorbeelden/docentblad.typ out/docentblad.pdf",
+  "typst compile {{vars.fonts}} --root . --pdf-standard ua-1 voorbeelden/lesbeschrijving.typ out/lesbeschrijving.pdf",
+  "typst compile {{vars.fonts}} --root . --pdf-standard ua-1 --input bestand=sjablonen/lesbeschrijving.yaml voorbeelden/lesbeschrijving.typ out/lesbeschrijving-leeg.pdf",
 ]
 
 [tasks.watch]
