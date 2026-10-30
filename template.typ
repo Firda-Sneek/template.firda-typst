@@ -202,13 +202,13 @@
     })
   }
 
-  // Tussenkopjes (niveau 2+): Work Sans semibold in een huisstijlkleur,
+  // Tussenkopjes (niveau 2+): Larken regular (net als H1) in een huisstijlkleur,
   // nummer in de linkermarge
   show heading.where(level: 2): set text(size: font-size * 1.35)
   show heading.where(level: 3): set text(size: font-size * 1.15)
   show heading: it => {
     if it.level == 1 { return it }
-    set text(font: tekst-fonts, weight: "semibold", fill: subheading-color)
+    set text(font: kop-fonts, weight: "regular", fill: subheading-color)
     // Het nummer hangt in de linkermarge, net als bij hoofdstukken; de
     // koptekst lijnt uit met de tekstkolom.
     block(above: 1.4em, below: 0.8em, sticky: true, {

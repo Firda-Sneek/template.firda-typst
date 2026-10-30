@@ -7,8 +7,8 @@ Auteur: Sven Imholz
 
 | Font | Waarvoor | In de template |
 |---|---|---|
-| **Larken**, alleen regular | Titel, hoofdkoppen (niveau 1), slogans, quotes, grote cijfers (hoofdstuknummers, inhoudsopgave, infographics). Nooit voor lopende tekst. | `kop-fonts`: Larken (opt-in), Constantia (opt-in), Libertinus Serif |
-| **Work Sans** | Al het andere: subtitel, intro, lopende tekst, tussenkopjes, bijschriften. | `tekst-fonts`: Work Sans, Segoe UI (opt-in), Libertinus Serif |
+| **Larken**, alleen regular | Titel, hoofdkoppen en tussenkopjes (alle kopniveaus), slogans, quotes, grote cijfers (hoofdstuknummers, inhoudsopgave, infographics). Nooit voor lopende tekst. | `kop-fonts`: Larken (opt-in), Constantia (opt-in), Libertinus Serif |
+| **Work Sans** | Al het andere: subtitel, intro, lopende tekst, bijschriften. | `tekst-fonts`: Work Sans, Segoe UI (opt-in), Libertinus Serif |
 
 Toegestane Work Sans-gewichten:
 
@@ -80,8 +80,9 @@ Een Typst-package kan zelf geen fonts registreren. Daarom geven de mise-tasks `-
 | Element | Functie | Regels |
 |---|---|---|
 | Titel | `#title()` | Larken regular, zowat zwart, `title-size` (standaard 36pt) |
-| Hoofdkop | `= Kop` | Larken regular, zowat zwart, `heading1-size` (24pt), groot Larken-hoofdstuknummer (1,6× de kopgrootte) in leisteen groen naast de koptekst, op dezelfde basislijn; een lange kop loopt door in de tekstkolom naast het nummer. Pagebreak ervoor (`pagebreak-h1`) |
-| Tussenkopje | `== Kop` | Work Sans semibold in `subheading-color` |
+| Hoofdkop | `= Kop` | Larken regular, zowat zwart, `heading1-size` (24pt), groot Larken-hoofdstuknummer (1,6× de kopgrootte) in leisteen groen in de linkermarge, op dezelfde basislijn; de koptekst lijnt uit met de tekstkolom. Pagebreak ervoor (`pagebreak-h1`) |
+| Tussenkopje | `== Kop` | Larken regular in `subheading-color`; nummer (1.1, 1.1.1) in de linkermarge. Afwijking van de Firda-huisstijl (die Work Sans voorschrijft), bewuste keuze |
+| Link | `#link(...)` | URL-links in `linkBlauw` (`morgendauwBlauw.darken(45%)`, 5,2:1 op wit) met dunne onderstreping; interne links ongewijzigd |
 | Inhoudsopgave | `#outline()` | Hoofdstukken met grote Larken-cijfers in een vaste nummerkolom; kopjes zonder nummer lijnen uit met de tekst |
 | Intro | `firda-intro[...]` | Work Sans semibold, zowat zwart of leisteen groen |
 | Subtitel | `firda-subtitel[...]` | Work Sans light |

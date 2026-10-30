@@ -6,6 +6,7 @@ Versies van `@local/firda-template`. Tag elke versie als `v<versie>`.
 
 - **Kopnummers in de marge:** het hoofdstuknummer (niveau 1) en de nummers van tussenkopjes (1.1, 1.1.1) hangen in de linkermarge, rechts uitgelijnd tegen de tekstkolom. De koptekst lijnt uit met de lopende tekst.
 - **Linkkleur:** links naar URL's staan in `linkBlauw` (`morgendauwBlauw.darken(45%)`, contrast 5,2:1 op wit, WCAG AA) met een dunne onderstreping. Interne links (inhoudsopgave, verwijzingen) houden hun eigen opmaak.
+- **Tussenkopjes in Larken:** kopjes van niveau 2 en lager staan nu in Larken regular (net als H1) in plaats van Work Sans semibold. Wijkt bewust af van de Firda-huisstijl.
 
 ## 0.3.1
 

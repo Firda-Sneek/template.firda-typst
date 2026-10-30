@@ -27,7 +27,7 @@ _Cursief_ en *vet* gebruiken de toegestane Work Sans-gewichten.
 
 == Tussenkopje
 
-Tussenkopjes staan in Work Sans semibold in leisteen groen (instelbaar met `subheading-color`).
+Tussenkopjes staan in Larken regular in leisteen groen (instelbaar met `subheading-color`).
 
 === Kleiner tussenkopje
 
