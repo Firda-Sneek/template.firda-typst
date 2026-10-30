@@ -2,6 +2,11 @@
 
 Versies van `@local/firda-template`. Tag elke versie als `v<versie>`.
 
+## Unreleased
+
+- **Kopnummers in de marge:** het hoofdstuknummer (niveau 1) en de nummers van tussenkopjes (1.1, 1.1.1) hangen in de linkermarge, rechts uitgelijnd tegen de tekstkolom. De koptekst lijnt uit met de lopende tekst.
+- **Linkkleur:** links naar URL's staan in `linkBlauw` (`morgendauwBlauw.darken(45%)`, contrast 5,2:1 op wit, WCAG AA) met een dunne onderstreping. Interne links (inhoudsopgave, verwijzingen) houden hun eigen opmaak.
+
 ## 0.3.1
 
 - **Differentiatie per stap** in de Ontwerp-tabel van `firda-lesbeschrijving`: optioneel veld `differentiatie` per stap, als tekst (of lijst) of per niveau (`basis`, `ondersteuning`, `uitdaging`). Staat als afgebakend blokje (gele lijn links, labels in leisteen groen semibold) onder de activiteit in de kolom "Ontwerp van de activiteit"; geen extra kolom, de 4 kolommen van het formulier blijven. Leeg of ontbrekend: niets. Onbekende niveaus geven een duidelijke fout.

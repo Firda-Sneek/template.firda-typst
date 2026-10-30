@@ -12,6 +12,7 @@
 #let jadeGrijsgroen = rgb("#bccec2") // alleen als vlak/decoratie, te weinig contrast voor tekst
 #let wit = rgb("#ffffff")
 #let zowatZwart = rgb("#3c3c3c")
+#let linkBlauw = morgendauwBlauw.darken(45%) // links: contrast ±5,2:1 op wit (WCAG AA)
 #let margin = 3cm
 
 // Kleuren die als tekstkleur voor tussenkopjes/quotes zijn toegestaan
@@ -171,8 +172,8 @@
   show std.title: set block(below: 1em)
 
   // Hoofdkop (niveau 1): Larken regular, zowatZwart, met groot hoofdstuknummer
-  // in leisteen groen NAAST de koptekst. Het nummer staat in een eigen kolom;
-  // een lange kop loopt door in de tekstkolom. De eerste regel van de kop staat
+  // in leisteen groen IN DE LINKERMARGE; de koptekst lijnt uit met de
+  // tekstkolom en een lange kop loopt daarin door. De eerste regel van de kop staat
   // op dezelfde basislijn als het nummer. Het nummer hoort bij de kop (H1-tag).
   show heading.where(level: 1): it => {
     if pagebreak-h1 { pagebreak(weak: true) }
@@ -188,13 +189,12 @@
           // Kapitaalhoogte van nummer en kop verschillen; schuif de kop omlaag
           // zodat beide basislijnen gelijk liggen.
           let verschil = hoogte(nr-grootte) - hoogte(heading1-size)
-          grid(
-            columns: (auto, 1fr),
-            column-gutter: 0.4em,
-            align: top + left,
-            text(size: nr-grootte, fill: leisteenGroen, top-edge: "cap-height", bottom-edge: "baseline", nr),
-            pad(top: verschil, kop),
-          )
+          // Het nummer hangt in de linkermarge (rechts uitgelijnd tegen de
+          // tekstkolom); de koptekst lijnt uit met de lopende tekst.
+          let nr-tekst = text(size: nr-grootte, fill: leisteenGroen, top-edge: "cap-height", bottom-edge: "baseline", nr)
+          let afstand = 0.4em
+          place(top + left, dx: -(measure(nr-tekst).width + afstand), nr-tekst)
+          pad(top: verschil, kop)
         }
       } else {
         kop
@@ -202,13 +202,24 @@
     })
   }
 
-  // Tussenkopjes (niveau 2+): Work Sans semibold in een huisstijlkleur
+  // Tussenkopjes (niveau 2+): Work Sans semibold in een huisstijlkleur,
+  // nummer in de linkermarge
   show heading.where(level: 2): set text(size: font-size * 1.35)
   show heading.where(level: 3): set text(size: font-size * 1.15)
   show heading: it => {
     if it.level == 1 { return it }
     set text(font: tekst-fonts, weight: "semibold", fill: subheading-color)
-    block(above: 1.4em, below: 0.8em, sticky: true, it)
+    // Het nummer hangt in de linkermarge, net als bij hoofdstukken; de
+    // koptekst lijnt uit met de tekstkolom.
+    block(above: 1.4em, below: 0.8em, sticky: true, {
+      if it.numbering != none {
+        context {
+          let nr = counter(heading).display(it.numbering)
+          place(top + left, dx: -(measure(nr).width + 0.5em), nr)
+        }
+      }
+      it.body
+    })
   }
 
   // Inhoudsopgave: hoofdstukken met grote Larken-cijfers
@@ -239,6 +250,13 @@
   }
 
   _fonts.update(fl)
+
+  // Links (URL's): donker morgendauw blauw met onderstreping, zodat duidelijk is
+  // dat je erop kunt klikken. Interne links (inhoudsopgave, verwijzingen)
+  // houden hun eigen opmaak.
+  show link: it => if type(it.dest) == str {
+    underline(stroke: 0.6pt + linkBlauw, offset: 2pt, text(fill: linkBlauw, it))
+  } else { it }
 
   // Tabellen
   show table: set table(stroke: none, inset: 0.75em)
