@@ -86,6 +86,22 @@ Eerste keer in deze map? Dan vraagt mise om de config te vertrouwen (`mise trust
 Zie `voorbeeld.typ` en `voorbeelden/` voor alle elementen.
 **Deprecated:** `firda_template`, `firda_document`, `firda_logo` en `firda_logo_met_driehoek` werken nog als alias, maar gebruik de kebab-case namen.
 
+## HTML-export
+
+Dezelfde bron werkt ook als webpagina (Typst 0.15.1 of nieuwer):
+
+```sh
+typst compile --features html --format html document.typ
+```
+
+In HTML laat de template alle print-opmaak weg: geen pagina, cover, driehoeken, `v()` of margenummers. De titel wordt `<h1>`, de subtitel `<p class="firda-subtitel">`, koppen worden `<h2>` t/m `<h6>` en grids `<div class="firda-grid">`. Je hoeft in je documenten niets aan te passen. Het kopnummer staat in `<span class="firda-nr">`, met dezelfde nummers als in de PDF. Voor de opmaak gebruik je de webstijl uit `template.firda-css`; die hangt het nummer in de marge, net als in de PDF. Gebruik daarbij géén `<main data-nummering>`, anders krijg je dubbele nummers. Kaders maak je met `firda-callout`:
+
+```typ
+#template.firda-callout(soort: "tip")[Sla je werk vaak op.]
+```
+
+Soorten: `info`, `tip`, `waarschuwing`, `opdracht`, `docent`. In de PDF is dat een kader met een gekleurde lijn links; in HTML een `<aside data-type="tip">`. Een lesbeschrijving is alleen voor PDF bedoeld. De PDF-uitvoer verandert hierdoor niet.
+
 ## Lesbeschrijving
 
 `firda-lesbeschrijving(data)` (module `lesbeschrijving.typ`) maakt het lesbeschrijvingsformulier van de PDG (NHL Stenden) in de huisstijl, gevuld uit YAML:

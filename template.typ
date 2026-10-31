@@ -62,6 +62,13 @@
   )
 }
 
+// HTML-export (typst compile --features html --format html): print-opmaak
+// (pagina, marges, driehoeken, grids, v()) bestaat daar niet. Functies hieronder
+// kiezen met `context _html()` voor semantische HTML; de PDF blijft gelijk.
+// De bijbehorende webstijl staat in template.firda-css.
+#let _html() = target() == "html"
+#let _html-elem(tag, attrs: (:), body) = html.elem(tag, attrs: attrs, body)
+
 // ---------------------------------------------------------------------------
 // Logo
 // ---------------------------------------------------------------------------
@@ -73,7 +80,7 @@
 // de breedte van het logo, dus de hoek blijft 60°.
 // width: breedte van het logobestand (auto = passend in de header). Het
 // woordmerk zelf is ca. 75% van die breedte.
-#let _logo-met-driehoek(width: auto) = {
+#let _logo-met-driehoek(width: auto) = context if _html() { firda-logo } else {
   let logo = if width == auto { firda-logo } else {
     image("./assets/Firda_Logo_Groen_RGB.svg", alt: "Logo van Firda", width: width)
   }
@@ -154,6 +161,7 @@
   let tekst-fonts = fl.tekst
 
   set document(title: title, author: authors, date: date)
+  show: it => context if _html() { it } else {
   set page(
     paper: paper,
     fill: white,
@@ -163,6 +171,8 @@
     footer: if paginanummer-driehoek { none } else { auto },
     foreground: if paginanummer-driehoek { _paginanummer-driehoek(paginanummer-breedte, tekst-fonts) },
   )
+  it
+  }
   set text(fill: zowatZwart, size: font-size, font: tekst-fonts, lang: lang)
   set par(leading: 0.7em, spacing: 1.2em)
   set heading(numbering: heading-numbering)
@@ -225,7 +235,23 @@
   // Inhoudsopgave: hoofdstukken met grote Larken-cijfers
   // Vaste nummerkolom (breed genoeg voor twee cijfers), tekst op de basislijn
   // van het nummer; kopjes zonder nummer lijnen uit met de tekstkolom.
-  show outline.entry.where(level: 1): it => {
+  // Staat ná de kopregels zodat hij eerst werkt. HTML: gewone kop <h2> (h1 is
+  // de titel) t/m <h6>, met het Typst-nummer in <span class="firda-nr">.
+  show: it => context if _html() {
+    // Nummer als <span class="firda-nr"> (zelfde tekst als in de PDF); de
+    // webstijl hangt het in de marge.
+    show heading: it => _html-elem("h" + str(calc.min(it.level + 1, 6)), {
+      if it.numbering != none {
+        let nr = counter(heading).display(it.numbering)
+        if it.level == 1 and type(nr) == str { nr = nr.trim(".", at: end) }
+        _html-elem("span", attrs: (class: "firda-nr"), nr)
+      }
+      it.body
+    })
+    it
+  } else { it }
+
+  show outline.entry.where(level: 1): it => context if _html() { it } else {
     set block(above: 1.1em)
     let el = it.element
     let genummerd = el.func() == heading and el.numbering != none and type(el.numbering) == str
@@ -250,6 +276,12 @@
   }
 
   _fonts.update(fl)
+
+  // HTML: grid wordt anders genegeerd (inhoud kwijt). Cellen worden <div>'s in
+  // <div class="firda-grid">; de webstijl zet ze naast elkaar.
+  show grid: it => context if _html() {
+    _html-elem("div", attrs: (class: "firda-grid"), it.children.filter(c => c.func() == grid.cell).map(c => _html-elem("div", c.body)).join())
+  } else { it }
 
   // Links (URL's): donker morgendauw blauw met onderstreping, zodat duidelijk is
   // dat je erop kunt klikken. Interne links (inhoudsopgave, verwijzingen)
@@ -277,18 +309,22 @@
 // Intro: Work Sans semibold, zowatZwart of leisteenGroen
 #let firda-intro(body, color: zowatZwart) = {
   _check-kleur(color, (zowatZwart, leisteenGroen, black), "firda-intro")
-  block(below: 1.4em, text(weight: "semibold", size: 1.15em, fill: color, body))
+  context if _html() { _html-elem("p", attrs: (class: "firda-intro"), strong(body)) } else {
+    block(below: 1.4em, text(weight: "semibold", size: 1.15em, fill: color, body))
+  }
 }
 
 // Subtitel: Work Sans light
-#let firda-subtitel(body) = block(text(weight: "light", size: 1.4em, body))
+#let firda-subtitel(body) = context if _html() { _html-elem("p", attrs: (class: "firda-subtitel"), body) } else {
+  block(text(weight: "light", size: 1.4em, body))
+}
 
 // Quote in Larken met groot aanhalingsteken. Grootte ≈ 1/3 van de titelgrootte.
 // Huisstijlregel: een illustratieve quote eindigt zonder punt (? en ! mogen wel).
 // Interpunctie wordt bewust niet automatisch aangepast.
 #let firda-quote(body, attribution: none, color: leisteenGroen, size: titel-grootte / 3) = {
   _check-kleur(color, accentkleuren, "firda-quote")
-  block(above: 1.6em, below: 1.6em, context {
+  context if _html() { quote(block: true, attribution: attribution, body) } else { block(above: 1.6em, below: 1.6em, context {
     // Aanhalingsteken ongeveer even hoog als een 'j' (met punt) in de
     // quote-tekst; het teken zelf is ca. 0,28 em hoog.
     let kop-fonts = _fonts.get().kop
@@ -306,17 +342,19 @@
       teken
       text(font: kop-fonts, weight: "regular", size: size, fill: color, body)
     })
-  })
+  }) }
 }
 
 // Groot getal (infographics): Larken-cijfer met bijschrift in Work Sans
 #let firda-getal(getal, bijschrift: none, color: leisteenGroen, size: titel-grootte * 1.6) = {
   _check-kleur(color, (leisteenGroen, morgendauwBlauw, zowatZwart), "firda-getal")
-  context box(stack(
+  context if _html() {
+    _html-elem("p", attrs: (class: "firda-getal"), { strong(getal); if bijschrift != none { [ ]; bijschrift } })
+  } else { box(stack(
     spacing: 0.4em,
     text(font: _fonts.get().kop, weight: "regular", size: size, fill: color, top-edge: "cap-height", getal),
     if bijschrift != none { text(size: 0.9em, bijschrift) },
-  ))
+  )) }
 }
 
 // ---------------------------------------------------------------------------
@@ -375,7 +413,7 @@
   let _maat(v, totaal, standaard) = if v == auto { standaard } else if type(v) == ratio {
     totaal * (v / 100%)
   } else if type(v) == relative { v.length.to-absolute() + totaal * (v.ratio / 100%) } else { v.to-absolute() }
-  layout(ruimte => context {
+  context if _html() { none } else { layout(ruimte => context {
     let b = _maat(width, ruimte.width, page.width)
     let h = _maat(height, ruimte.height, page.height)
     let rechthoek = ((0pt, 0pt), (b, 0pt), (b, h), (0pt, h))
@@ -411,7 +449,7 @@
         place(top + left, polygon(fill: fill, ..v))
       }
     }))
-  })
+  }) }
 }
 
 // Diagonale lijn onder +60° (decoratief). Op wit: jadeGrijsgroen,
@@ -427,7 +465,7 @@
   _check-kleur(color, toegestaan, "firda-diagonale-lijn")
   let dx = lengte / 2 // cos 60°
   let dy = lengte * _wortel3 / 2 // sin 60°
-  pdf.artifact(box(width: dx, height: dy, line(start: (0pt, dy), end: (dx, 0pt), stroke: (paint: color, thickness: dikte, cap: "butt"))))
+  context if _html() { none } else { pdf.artifact(box(width: dx, height: dy, line(start: (0pt, dy), end: (dx, 0pt), stroke: (paint: color, thickness: dikte, cap: "butt")))) }
 }
 
 // Geel balkje: accent in levendigGeel met een boodschap (body is verplicht).
@@ -439,7 +477,7 @@
 #let firda-balkje(body, side: right, inset: 0.6em, max-width: 80%) = {
   assert(side == left or side == right, message: "firda-balkje: side moet left of right zijn")
   assert(body != none and body != [], message: "firda-balkje: een balkje is nooit leeg")
-  block(width: 100%, above: 1.4em, below: 1.4em, layout(ruimte => context {
+  context if _html() { _html-elem("p", attrs: (class: "firda-balkje"), _html-elem("mark", body)) } else { block(width: 100%, above: 1.4em, below: 1.4em, layout(ruimte => context {
     let links = here().position().x // afstand van papierrand tot dit blok
     let rechts = page.width - links - ruimte.width
     let tekst = text(font: _fonts.get().tekst, weight: "medium", fill: zowatZwart, body)
@@ -460,7 +498,7 @@
       place(top + left, pdf.artifact(polygon(fill: levendigGeel, ..vorm)))
       place(top + left, dx: tekst-x, dy: inset, block(width: tb, tekst))
     })
-  }))
+  })) }
 }
 
 // ---------------------------------------------------------------------------
@@ -527,7 +565,7 @@
   let titelblok = [
     #std.title()
     #if subtitle != none and not cover { firda-subtitel(subtitle) }
-    #v(if cover { 0.25em } else { 1em })
+    #context if not _html() { v(if cover { 0.25em } else { 1em }) }
     #if authors != () [Geschreven door: #_auteurs(authors) \ ]
     Voor het laatst gecompileerd op #_datum-tekst(date).
 
@@ -535,6 +573,15 @@
   ]
 
   if cover {
+    // HTML: geen coverpagina; titel, subtitel en gegevens gewoon bovenaan.
+    context if _html() { [
+      #std.title()
+      #if balkje-tekst != none and balkje-tekst != [] and balkje-tekst != "" { firda-subtitel(balkje-tekst) }
+      #if authors != () [Geschreven door: #_auteurs(authors) \ ]
+      Voor het laatst gecompileerd op #_datum-tekst(date).
+
+      #title-page-content
+    ] } else {
     assert(
       cover-balkje-dy >= 50% and cover-balkje-dy <= 95%,
       message: "firda-document: cover-balkje-dy moet tussen 50% en 95% liggen",
@@ -598,12 +645,39 @@
         }
       },
     )
+    }
   } else {
     titelblok
   }
 
   if outline { std.outline() }
   doc
+}
+
+// Callout (kader met label), gelijk aan <aside data-type> in template.firda-css.
+// soort: "info", "tip", "waarschuwing", "opdracht" of "docent"; label: eigen
+// tekst in plaats van het standaardlabel. HTML: <aside data-type="...">.
+#let _callout-stijl = (
+  info: (leisteenGroen, none, "Info"),
+  tip: (morgendauwBlauw, color.lighten(morgendauwBlauw, 75%), "Tip"),
+  waarschuwing: (levendigGeel, color.lighten(levendigGeel, 80%), "Let op"),
+  opdracht: (jadeGrijsgroen, none, "Opdracht"),
+  docent: (levendigGeel, color.lighten(levendigGeel, 60%), "Docent – alleen voor docenten"),
+)
+#let firda-callout(soort: "info", label: none, body) = {
+  assert(soort in _callout-stijl, message: "firda-callout: soort moet info, tip, waarschuwing, opdracht of docent zijn")
+  let (rand, vulling, standaard) = _callout-stijl.at(soort)
+  context if _html() {
+    let attrs = ("data-type": soort)
+    if label != none { attrs.insert("data-label", label) }
+    _html-elem("aside", attrs: attrs, body)
+  } else {
+    block(width: 100%, inset: (left: 0.9em, rest: 0.7em), fill: vulling, stroke: (left: 3pt + rand), above: 1.2em, below: 1.2em, {
+      text(weight: "semibold", fill: leisteenGroen, if label == none { standaard } else { label })
+      parbreak()
+      body
+    })
+  }
 }
 
 // Opdrachtbriefing voor studenten: zakelijk, compact, met een tabel met
@@ -627,7 +701,7 @@
   )
   std.title()
   firda-subtitel(subtitle)
-  v(0.5em)
+  context if not _html() { v(0.5em) }
   if gegevens.len() > 0 {
     table(
       columns: (auto, 1fr),
@@ -655,6 +729,7 @@
     pagebreak-h1: false,
     ..opties,
   )
+  show: it => context if _html() { it } else {
   set page(background: context place(
     right + top,
     pdf.artifact(block(width: 1.1cm, height: page.height, fill: leisteenGroen, align(center + horizon, rotate(
@@ -663,8 +738,12 @@
       text(fill: white, weight: "semibold", size: 9pt, tracking: 0.08em, upper(label)),
     )))),
   ))
+  it
+  }
   std.title()
-  block(fill: color.lighten(levendigGeel, 60%), inset: 0.6em, width: 100%, text(weight: "semibold", label))
+  context if _html() { _html-elem("aside", attrs: ("data-type": "docent", "data-label": label), []) } else {
+    block(fill: color.lighten(levendigGeel, 60%), inset: 0.6em, width: 100%, text(weight: "semibold", label))
+  }
   doc
 }
 
