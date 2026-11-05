@@ -4,6 +4,7 @@ Versies van `@local/firda-template`. Tag elke versie als `v<versie>`.
 
 ## Unreleased
 
+- **HTML-export:** `typst compile --features html --format html` geeft nette, semantische HTML. Met `context target() == "html"` slaat de template print-opmaak over (pagina, cover, driehoeken, `v()`, margenummers). De titel wordt `<h1>`, de subtitel `<p class="firda-subtitel">`, koppen worden `<h2>`–`<h6>` met het Typst-nummer in `<span class="firda-nr">` (zelfde nummers als de PDF, ook 1.1 en 1.1.1; template.firda-css hangt het in de marge), en grids worden `<div class="firda-grid">`. Het docentlabel wordt `<aside data-type="docent">`. Nieuw: `firda-callout(soort: ..., label: ...)[...]` (info, tip, waarschuwing, opdracht, docent), in HTML `<aside data-type>`. De PDF blijft pixel-gelijk.
 - **Kopnummers in de marge:** het hoofdstuknummer (niveau 1) en de nummers van tussenkopjes (1.1, 1.1.1) hangen in de linkermarge, rechts uitgelijnd tegen de tekstkolom. De koptekst lijnt uit met de lopende tekst.
 - **Linkkleur:** links naar URL's staan in `linkBlauw` (`morgendauwBlauw.darken(45%)`, contrast 5,2:1 op wit, WCAG AA) met een dunne onderstreping. Interne links (inhoudsopgave, verwijzingen) houden hun eigen opmaak.
 - **Tussenkopjes in Larken:** kopjes van niveau 2 en lager staan nu in Larken regular (net als H1) in plaats van Work Sans semibold. Wijkt bewust af van de Firda-huisstijl.
