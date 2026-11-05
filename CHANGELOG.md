@@ -18,7 +18,7 @@ Versies van `@local/firda-template`. Tag elke versie als `v<versie>`.
 - **Lesbeschrijvingsformulier:** nieuwe functie `firda-lesbeschrijving(data)` in een eigen module (`lesbeschrijving.typ`). Maakt het lesbeschrijvingsformulier van de PDG (NHL Stenden) uit een YAML-dictionary: cover met `Lesbeschrijving · <klas> · <datum>` in het balkje; blad 1 met lesgegevens, de kopregel met hulptekst en de vakken Betekenis t/m Gebruikte bronnen; blad 2 "Ontwerp" met de fasen Inleiding, Kern en Afsluiting (herhaalde tabelkop, totaaltijd per fase en per les). Verplicht: `titel` en `datum` (panic met veldnaam); lege velden worden vakken met schrijflijnen, een leeg YAML-bestand geeft een leeg formulier. Instellingen `doelgroep` ("studenten"), `toon-hulptekst` (true), `ontwerp-liggend` (false), `subtitel`.
 - `sjablonen/lesbeschrijving.yaml` (leeg, met uitleg per veld) en voorbeeld `voorbeelden/lesbeschrijving.yaml` (PDO + SQLite). `mise run compile` maakt ook de voorbeeldles en het lege formulier.
 - **Entrypoint is nu `lib.typ`** (alles uit `template.typ` plus `firda-lesbeschrijving`); imports via `@local/firda-template:0.3.0` werken zoals voorheen.
-- Nieuwe repo [lesvoorbereidingen](https://github.com/Firda-Sneek/lesvoorbereidingen) met de mise-tasks `nieuwe-les`, `les`, `lessen` en `lessen-watch` (bash en PowerShell).
+- Nieuwe repo [lesvoorbereidingen](https://github.com/Firda-Sneek/curriculum.lesvoorbereidingen) met de mise-tasks `nieuwe-les`, `les`, `lessen` en `lessen-watch` (bash en PowerShell).
 
 ## 0.2.4
 

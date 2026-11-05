@@ -116,16 +116,16 @@ Zie `voorbeeld.typ` en `voorbeelden/` voor alle elementen.
 - **Leeg = invulbaar:** een leeg veld wordt een vak met schrijflijnen; een leeg YAML-bestand geeft een printbaar leeg formulier (de vakken van blad 1 vullen samen precies de pagina).
 - **Instellingen** (in YAML of als argument): `doelgroep` (standaard `"studenten"`, vervangt "kinderen" in de hulptekst), `toon-hulptekst` (standaard `true`: het formulier is voorgeschreven en de hulptekst helpt bij invullen en beoordelen), `ontwerp-liggend` (standaard `false`: staand zoals het formulier; vier kolommen passen goed), `subtitel`.
 - Sjabloon met uitleg per veld: [`sjablonen/lesbeschrijving.yaml`](sjablonen/lesbeschrijving.yaml); voorbeeld: [`voorbeelden/lesbeschrijving.yaml`](voorbeelden/lesbeschrijving.yaml) (PDO + SQLite). `mise run compile` maakt beide als PDF.
-- **Automatisch genereren, nieuwe les maken:** in de repo [lesvoorbereidingen](https://github.com/Firda-Sneek/lesvoorbereidingen) (`mise run nieuwe-les`, `les`, `lessen`, `lessen-watch`, ook op Windows). Typst leest YAML alleen binnen `--root`, dus de lessen staan in die repo en een kleine wrapper `les.typ` leest `--input bestand=...`.
+- **Automatisch genereren, nieuwe les maken:** in de repo [lesvoorbereidingen](https://github.com/Firda-Sneek/curriculum.lesvoorbereidingen) (`mise run nieuwe-les`, `les`, `lessen`, `lessen-watch`, ook op Windows). Typst leest YAML alleen binnen `--root`, dus de lessen staan in die repo en een kleine wrapper `les.typ` leest `--input bestand=...`.
 
 ## Gebruikt door
 
 | Repo | Versie |
 |---|---|
-| [jaarplanning](https://github.com/Firda-Sneek/jaarplanning) | `0.3.1` |
-| [projectopdrachtgenerator](https://github.com/Firda-Sneek/projectopdrachtgenerator) | `0.3.1` |
-| [projectdocumentatie](https://github.com/Firda-Sneek/projectdocumentatie) | `0.3.1` |
-| [lesvoorbereidingen](https://github.com/Firda-Sneek/lesvoorbereidingen) | `0.3.1` |
+| [jaarplanning](https://github.com/Firda-Sneek/curriculum.jaarplanning) | `0.3.1` |
+| [projectopdrachtgenerator](https://github.com/Firda-Sneek/tool.projectopdrachtgenerator) | `0.3.1` |
+| [projectdocumentatie](https://github.com/Firda-Sneek/curriculum.projectdocumentatie) | `0.3.1` |
+| [lesvoorbereidingen](https://github.com/Firda-Sneek/curriculum.lesvoorbereidingen) | `0.3.1` |
 
 ## Nieuwe versie
 
@@ -138,9 +138,9 @@ Zie `voorbeeld.typ` en `voorbeelden/` voor alle elementen.
 
 ## Hoort bij
 
-Project [Typst-tooling Firda](https://github.com/Firda-Sneek/planning/issues/5) (library):
+Project [Typst-tooling Firda](https://github.com/Firda-Sneek/docent.planning/issues/5) (library):
 
-- [jaarplanning](https://github.com/Firda-Sneek/jaarplanning): consumer
-- [projectopdrachtgenerator](https://github.com/Firda-Sneek/projectopdrachtgenerator): consumer
-- [projectdocumentatie](https://github.com/Firda-Sneek/projectdocumentatie): consumer (handleidingen projectdocumentatie; ook package voor de bijlagen van projectopdrachtgenerator)
-- [lesvoorbereidingen](https://github.com/Firda-Sneek/lesvoorbereidingen): consumer (lesbeschrijvingen uit YAML)
+- [jaarplanning](https://github.com/Firda-Sneek/curriculum.jaarplanning): consumer
+- [projectopdrachtgenerator](https://github.com/Firda-Sneek/tool.projectopdrachtgenerator): consumer
+- [projectdocumentatie](https://github.com/Firda-Sneek/curriculum.projectdocumentatie): consumer (handleidingen projectdocumentatie; ook package voor de bijlagen van projectopdrachtgenerator)
+- [lesvoorbereidingen](https://github.com/Firda-Sneek/curriculum.lesvoorbereidingen): consumer (lesbeschrijvingen uit YAML)

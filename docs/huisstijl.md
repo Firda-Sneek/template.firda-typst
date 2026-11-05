@@ -58,7 +58,7 @@ Larken is een commercieel font van MyFonts. **Iedereen licenseert Larken zelf; L
 ### Work Sans: meegeleverd
 
 Work Sans (SIL Open Font License, `assets/fonts/OFL.txt`) staat in `assets/fonts/`. `mise run install` downloadt ontbrekende bestanden (v2.010, gecontroleerd met `worksans.sha256`).
-Een Typst-package kan zelf geen fonts registreren. Daarom geven de mise-tasks `--font-path` mee. In de consumers wijst dat naar `../firda-template/assets/fonts` en `../firda-template/fonts`.
+Een Typst-package kan zelf geen fonts registreren. Daarom geven de mise-tasks `--font-path` mee. In de consumers wijst dat naar `../template.firda-typst/assets/fonts` en `../template.firda-typst/fonts`.
 
 ## Kleuren
 
