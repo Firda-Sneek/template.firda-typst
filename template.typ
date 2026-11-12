@@ -713,7 +713,9 @@
 }
 
 // Docentblad: zelfde basis, duidelijk gemarkeerd als alleen voor docenten
-// (verticale band op elke pagina + label onder de titel).
+// (verticale band op elke pagina + label onder de titel). Het paginanummer
+// staat onderaan in de band, zonder de driehoek die bij andere varianten
+// rechtsonder zit.
 #let firda-docentblad(
   title: "Docentblad",
   authors: (),
@@ -727,17 +729,34 @@
     authors: authors,
     date: if date == none { auto } else { date },
     pagebreak-h1: false,
+    paginanummer-driehoek: false,
     ..opties,
   )
   show: it => context if _html() { it } else {
-  set page(background: context place(
-    right + top,
-    pdf.artifact(block(width: 1.1cm, height: page.height, fill: leisteenGroen, align(center + horizon, rotate(
-      -90deg,
-      reflow: true,
-      text(fill: white, weight: "semibold", size: 9pt, tracking: 0.08em, upper(label)),
-    )))),
-  ))
+  let band = 1.1cm
+  set page(
+    footer: none,
+    background: context place(
+      right + top,
+      pdf.artifact(block(width: band, height: page.height, fill: leisteenGroen, align(center + horizon, rotate(
+        -90deg,
+        reflow: true,
+        text(fill: white, weight: "semibold", size: 9pt, tracking: 0.08em, upper(label)),
+      )))),
+    ),
+    foreground: context {
+      let nr = text(
+        fill: white,
+        weight: "semibold",
+        size: 11pt,
+        top-edge: "cap-height",
+        bottom-edge: "baseline",
+        counter(page).display("1"),
+      )
+      let w = measure(nr).width
+      pdf.artifact(place(bottom + right, dx: -(band - w) / 2, dy: -0.5cm, nr))
+    },
+  )
   it
   }
   std.title()

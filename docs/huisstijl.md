@@ -131,9 +131,9 @@ Alle schuine lijnen lopen onder **+60°** (oplopend naar rechts), afgeleid van d
 
 - Op elke pagina behalve de cover staat rechtsonder een driehoek in leisteen groen, tegen de onder- en rechterrand (aflopend). De schuine zijde loopt van linksonder naar rechtsboven onder +60°, net als de andere diagonalen: smal en hoog (hoogte = breedte × √3).
 - Het paginanummer (`n`, zonder totaal) staat in wit Work Sans SemiBold in het brede onderste deel, ruim van de schuine zijde. Contrast wit op leisteen groen: 7,8:1.
-- Instellen in `firda-template` (en dus ook `firda-document`, `firda-briefing`, `firda-docentblad`): `paginanummer-breedte` (standaard 1,7 cm, toegestaan 1–3 cm; de tekstgrootte schaalt mee, 11pt bij 1,7 cm) en `paginanummer-driehoek: false` om hem uit te zetten (dan een gewoon nummer rechtsonder).
+- Instellen in `firda-template` (en dus ook `firda-document` en `firda-briefing`): `paginanummer-breedte` (standaard 1,7 cm, toegestaan 1–3 cm; de tekstgrootte schaalt mee, 11pt bij 1,7 cm) en `paginanummer-driehoek: false` om hem uit te zetten (dan een gewoon nummer rechtsonder).
 - Bij de standaard is de driehoek 2,94 cm hoog en 1,7 cm breed, dus kleiner dan de marges van 3 cm: tekst, tabellen, voetnoten en balkjes raken hem niet. Kies je een grotere breedte of kleinere marges, controleer dat dan.
-- Op het docentblad valt de driehoek samen met de verticale band.
+- Op het docentblad is de driehoek weggelaten; het paginanummer staat in wit Work Sans SemiBold onderaan in de verticale band, horizontaal gecentreerd.
 - Decoratief: driehoek en nummer zijn als artifact (paginering) gemarkeerd.
 
 ### Lesbeschrijvingsformulier
