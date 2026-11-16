@@ -4,7 +4,7 @@ Typst-package met de Firda-huisstijl voor documenten van de opleiding Software D
 Package: `@local/firda-template:0.3.1` (versie staat in `typst.toml`).
 Huisstijlregels en hoe de template ze toepast: [`docs/huisstijl.md`](docs/huisstijl.md).
 
-Auteur: Sven Imholz
+Auteur: Sven Imholz · Licentie: MIT (zie [Licenties](#licenties))
 
 ## Aan de slag
 
@@ -132,16 +132,16 @@ Soorten: `info`, `tip`, `waarschuwing`, `opdracht`, `docent`. In de PDF is dat e
 - **Leeg = invulbaar:** een leeg veld wordt een vak met schrijflijnen; een leeg YAML-bestand geeft een printbaar leeg formulier (de vakken van blad 1 vullen samen precies de pagina).
 - **Instellingen** (in YAML of als argument): `doelgroep` (standaard `"studenten"`, vervangt "kinderen" in de hulptekst), `toon-hulptekst` (standaard `true`: het formulier is voorgeschreven en de hulptekst helpt bij invullen en beoordelen), `ontwerp-liggend` (standaard `false`: staand zoals het formulier; vier kolommen passen goed), `subtitel`.
 - Sjabloon met uitleg per veld: [`sjablonen/lesbeschrijving.yaml`](sjablonen/lesbeschrijving.yaml); voorbeeld: [`voorbeelden/lesbeschrijving.yaml`](voorbeelden/lesbeschrijving.yaml) (PDO + SQLite). `mise run compile` maakt beide als PDF.
-- **Automatisch genereren, nieuwe les maken:** in de repo [lesvoorbereidingen](https://github.com/Firda-Sneek/curriculum.lesvoorbereidingen) (`mise run nieuwe-les`, `les`, `lessen`, `lessen-watch`, ook op Windows). Typst leest YAML alleen binnen `--root`, dus de lessen staan in die repo en een kleine wrapper `les.typ` leest `--input bestand=...`.
+- **Automatisch genereren, nieuwe les maken:** in de repo [lesvoorbereidingen](https://github.com/Firda-Sneek/curriculum.lesvoorbereidingen) (intern, privé) (`mise run nieuwe-les`, `les`, `lessen`, `lessen-watch`, ook op Windows). Typst leest YAML alleen binnen `--root`, dus de lessen staan in die repo en een kleine wrapper `les.typ` leest `--input bestand=...`.
 
 ## Gebruikt door
 
 | Repo | Versie |
 |---|---|
-| [jaarplanning](https://github.com/Firda-Sneek/curriculum.jaarplanning) | `0.3.1` |
-| [projectopdrachtgenerator](https://github.com/Firda-Sneek/tool.projectopdrachtgenerator) | `0.3.1` |
-| [projectdocumentatie](https://github.com/Firda-Sneek/curriculum.projectdocumentatie) | `0.3.1` |
-| [lesvoorbereidingen](https://github.com/Firda-Sneek/curriculum.lesvoorbereidingen) | `0.3.1` |
+| [jaarplanning](https://github.com/Firda-Sneek/curriculum.jaarplanning) (intern, privé) | `0.3.1` |
+| [projectopdrachtgenerator](https://github.com/Firda-Sneek/tool.projectopdrachtgenerator) (intern, privé) | `0.3.1` |
+| [projectdocumentatie](https://github.com/Firda-Sneek/curriculum.projectdocumentatie) (intern, privé) | `0.3.1` |
+| [lesvoorbereidingen](https://github.com/Firda-Sneek/curriculum.lesvoorbereidingen) (intern, privé) | `0.3.1` |
 
 ## Nieuwe versie
 
@@ -154,9 +154,15 @@ Soorten: `info`, `tip`, `waarschuwing`, `opdracht`, `docent`. In de PDF is dat e
 
 ## Hoort bij
 
-Project [Typst-tooling Firda](https://github.com/Firda-Sneek/docent.planning/issues/5) (library):
+Project [Typst-tooling Firda](https://github.com/Firda-Sneek/docent.planning/issues/5) (intern, privé; library):
 
-- [jaarplanning](https://github.com/Firda-Sneek/curriculum.jaarplanning): consumer
-- [projectopdrachtgenerator](https://github.com/Firda-Sneek/tool.projectopdrachtgenerator): consumer
-- [projectdocumentatie](https://github.com/Firda-Sneek/curriculum.projectdocumentatie): consumer (handleidingen projectdocumentatie; ook package voor de bijlagen van projectopdrachtgenerator)
-- [lesvoorbereidingen](https://github.com/Firda-Sneek/curriculum.lesvoorbereidingen): consumer (lesbeschrijvingen uit YAML)
+- [jaarplanning](https://github.com/Firda-Sneek/curriculum.jaarplanning) (intern, privé): consumer
+- [projectopdrachtgenerator](https://github.com/Firda-Sneek/tool.projectopdrachtgenerator) (intern, privé): consumer
+- [projectdocumentatie](https://github.com/Firda-Sneek/curriculum.projectdocumentatie) (intern, privé): consumer (handleidingen projectdocumentatie; ook package voor de bijlagen van projectopdrachtgenerator)
+- [lesvoorbereidingen](https://github.com/Firda-Sneek/curriculum.lesvoorbereidingen) (intern, privé): consumer (lesbeschrijvingen uit YAML)
+
+## Licenties
+
+- Code in deze repo: **MIT**, © 2026 Sven Imholz. Zie [`LICENSE`](LICENSE). De package vermeldt hetzelfde (`license = "MIT"` in `typst.toml`).
+- Work Sans: SIL Open Font License 1.1 (`assets/fonts/OFL.txt`).
+- Firda-logo: eigendom van Firda, niet onder MIT (`assets/Firda_Logo_Groen_RGB.svg`).
