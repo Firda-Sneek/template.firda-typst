@@ -1,7 +1,7 @@
 # firda-template
 
 Typst-package met de Firda-huisstijl voor documenten van de opleiding Software Developer.
-Package: `@local/firda-template:0.3.1` (versie staat in `typst.toml`).
+Package: `@local/firda-template:0.3.2` (versie staat in `typst.toml`).
 Huisstijlregels en hoe de template ze toepast: [`docs/huisstijl.md`](docs/huisstijl.md).
 
 Auteur: Sven Imholz · Licentie: MIT (zie [Licenties](#licenties))
@@ -54,7 +54,7 @@ Eerste keer in deze map? Dan vraagt mise om de config te vertrouwen (`mise trust
 ## Gebruik
 
 ```typst
-#import "@local/firda-template:0.3.1" as template
+#import "@local/firda-template:0.3.2" as template
 
 #show: template.firda-document.with(
   title: "Mijn document",
@@ -107,7 +107,7 @@ Soorten: `info`, `tip`, `waarschuwing`, `opdracht`, `docent`. In de PDF is dat e
 `firda-lesbeschrijving(data)` (module `lesbeschrijving.typ`) maakt het lesbeschrijvingsformulier van de PDG (NHL Stenden) in de huisstijl, gevuld uit YAML:
 
 ```typst
-#import "@local/firda-template:0.3.1": firda-lesbeschrijving
+#import "@local/firda-template:0.3.2": firda-lesbeschrijving
 #firda-lesbeschrijving(yaml("/lessen/2026-11-03-pdo-en-sqlite.yaml"))
 ```
 
@@ -146,7 +146,7 @@ Soorten: `info`, `tip`, `waarschuwing`, `opdracht`, `docent`. In de PDF is dat e
 ## Nieuwe versie
 
 1. Verhoog `version` in `typst.toml`.
-2. Tag de release met dezelfde versie, bijvoorbeeld `git tag v0.3.1 <sha> && git push origin v0.3.1`.
+2. Tag de release met dezelfde versie, bijvoorbeeld `git tag v0.3.2 <sha> && git push origin v0.3.2`.
 3. Vul [`CHANGELOG.md`](CHANGELOG.md) aan.
 4. Werk de imports in de consumers bij (`@local/firda-template:<versie>`) en deze tabel.
 
