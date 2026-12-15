@@ -4,6 +4,9 @@ Versies van `@local/firda-template`. Tag elke versie als `v<versie>`.
 
 ## Unreleased
 
+- **Release-asset voor mise:** nieuwe workflow `Release-asset` (bij een gepubliceerde release, en via workflow_dispatch met een tag) bouwt `firda-template-typst-<versie>.tar.gz` met de indeling `firda-template-typst-<versie>/local/firda-template/<versie>/`, plus een SHA-256-bestand, en hangt beide aan de release. De workflow controleert dat de tag bij de versie in `typst.toml` hoort, dat Work Sans in het asset zit en dat Larken er niet in zit. De inhoud is gelijk aan het eerdere asset `firda-template-<versie>.tar.gz`.
+- **README:** gebruik in andere repo's via mise en een vastgezette release (`asset_pattern`, postinstall-hook, `vendor/`, `TYPST_PACKAGE_PATH`). De install-scripts en `tasks.install` zijn als verouderd gemarkeerd; ze blijven staan tot alle consumers zijn overgestapt en Sven akkoord is met verwijderen.
+
 ## 0.3.2
 
 - **Docentblad:** de paginanummer-driehoek rechtsonder is weggelaten; het nummer blijft in wit onderaan in de verticale band staan.

@@ -1,0 +1,157 @@
+# Bouwt het release-asset firda-template-typst-<versie>.tar.gz en hangt het aan de release.
+# Indeling: firda-template-typst-<versie>/local/firda-template/<versie>/ (Typst-package-path).
+# Sven maakt de tag en de release; deze workflow voegt alleen het asset en de SHA-256 toe.
+# Gewone workflow-stappen (tar, sha256sum, curl, gh); geen scripts in de repo.
+#
+# release: gepubliceerd  -> bouwt de getagde commit.
+# workflow_dispatch     -> start vanaf de default branch (daar staat deze workflow),
+#                          bouwt de inhoud van de opgegeven tag, bijvoorbeeld v0.3.2.
+# pull_request          -> proefbouw van de PR, zonder upload.
+name: Release-asset
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag van de release, bijvoorbeeld v0.3.2"
+        required: true
+        type: string
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-asset-${{ github.event.release.tag_name || inputs.tag || github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  asset:
+    name: Asset bouwen
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write # gh release upload
+    steps:
+      - name: Tag bepalen
+        id: tag
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+          INPUT_TAG: ${{ inputs.tag }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          case "$EVENT_NAME" in
+            release) tag="$RELEASE_TAG" ;;
+            workflow_dispatch) tag="$INPUT_TAG" ;;
+            *) tag="" ;;
+          esac
+          if [ "$EVENT_NAME" != "pull_request" ]; then
+            if [[ ! "$tag" =~ ^v?[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+              echo "::error::Ongeldige tag '$tag'; verwacht bijvoorbeeld v0.3.2"
+              exit 1
+            fi
+            if ! gh api "repos/$GITHUB_REPOSITORY/releases/tags/$tag" --jq .tag_name >/dev/null; then
+              echo "::error::Er is geen release voor tag '$tag'"
+              exit 1
+            fi
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "Bron: ${tag:-deze PR (proefbouw, geen upload)}"
+
+      - name: Bron uitchecken
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ steps.tag.outputs.tag || github.sha }}
+          persist-credentials: false
+
+      - name: Tag en versie in typst.toml vergelijken
+        id: versie
+        env:
+          TAG: ${{ steps.tag.outputs.tag }}
+        run: |
+          set -euo pipefail
+          version=$(sed -n 's/^version *= *"\(.*\)".*/\1/p' typst.toml | head -n 1)
+          if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Kan geen versie lezen uit typst.toml (gevonden: '$version')"
+            exit 1
+          fi
+          if [ -n "$TAG" ] && [ "${TAG#v}" != "$version" ]; then
+            echo "::error::Tag '$TAG' hoort niet bij versie '$version' in typst.toml"
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "Versie: $version"
+
+      - name: Work Sans downloaden en controleren (SHA-256)
+        run: |
+          set -euo pipefail
+          base="https://raw.githubusercontent.com/weiweihuanghuang/Work-Sans/v2.010/fonts/static/TTF"
+          cd assets/fonts
+          while read -r hash file; do
+            [ -n "$file" ] || continue
+            if [ ! -f "$file" ]; then
+              curl -fsSL --retry 3 -o "$file" "$base/$file"
+            fi
+          done < worksans.sha256
+          sha256sum -c worksans.sha256
+
+      - name: Asset bouwen
+        env:
+          VERSION: ${{ steps.versie.outputs.version }}
+        run: |
+          set -euo pipefail
+          top="firda-template-typst-$VERSION"
+          pkg="build/$top/local/firda-template/$VERSION"
+          mkdir -p "$pkg"
+          # Zelfde inhoud als het eerdere asset firda-template-<versie>.tar.gz.
+          cp typst.toml lib.typ template.typ lesbeschrijving.typ README.md CHANGELOG.md LICENSE "$pkg/"
+          cp -R assets "$pkg/"
+          tar -czf "$top.tar.gz" -C build "$top"
+          sha256sum "$top.tar.gz" > "$top.tar.gz.sha256"
+          tar -tzvf "$top.tar.gz"
+          cat "$top.tar.gz.sha256"
+
+      - name: Asset controleren
+        env:
+          VERSION: ${{ steps.versie.outputs.version }}
+        run: |
+          set -euo pipefail
+          top="firda-template-typst-$VERSION"
+          pkg="$top/local/firda-template/$VERSION"
+          listing=$(tar -tzf "$top.tar.gz")
+          if printf '%s\n' "$listing" | grep -qi 'larken'; then
+            echo "::error::Larken zit in het asset; dat mag nooit"
+            exit 1
+          fi
+          if printf '%s\n' "$listing" | grep -Ev "^$top/|^$top/local/|^$top/local/firda-template/|^$pkg/"; then
+            echo "::error::Asset heeft paden buiten $pkg/"
+            exit 1
+          fi
+          for f in typst.toml lib.typ template.typ lesbeschrijving.typ LICENSE assets/Firda_Logo_Groen_RGB.svg assets/fonts/OFL.txt; do
+            if ! printf '%s\n' "$listing" | grep -qx "$pkg/$f"; then
+              echo "::error::$f ontbreekt in het asset"
+              exit 1
+            fi
+          done
+          while read -r _ file; do
+            [ -n "$file" ] || continue
+            if ! printf '%s\n' "$listing" | grep -qx "$pkg/assets/fonts/$file"; then
+              echo "::error::Work Sans $file ontbreekt in het asset"
+              exit 1
+            fi
+          done < assets/fonts/worksans.sha256
+          sha256sum -c "$top.tar.gz.sha256"
+          echo "Asset in orde: geen Larken, Work Sans aanwezig, indeling $pkg/"
+
+      - name: Asset aan de release hangen
+        if: github.event_name != 'pull_request'
+        env:
+          VERSION: ${{ steps.versie.outputs.version }}
+          TAG: ${{ steps.tag.outputs.tag }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh release upload "$TAG" "firda-template-typst-$VERSION.tar.gz" "firda-template-typst-$VERSION.tar.gz.sha256" --clobber --repo "$GITHUB_REPOSITORY"

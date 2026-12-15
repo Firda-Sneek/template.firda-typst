@@ -34,7 +34,51 @@ Eerste keer in deze map? Dan vraagt mise om de config te vertrouwen (`mise trust
   Zonder iets aan te zetten: koppen in Libertinus Serif (zit in Typst), tekst in Work Sans, en geen warnings. Larken later toegevoegd? Draai `mise run install` opnieuw.
 - Een Typst-package kan zelf geen fonts registreren. Daarom geven de mise-tasks `--font-path` mee. Zonder mise: `typst compile --font-path assets/fonts --font-path fonts [--input firda-larken=true] ...`.
 
-## Installatie als local package
+## Gebruik in een andere repo (mise en releases)
+
+Een repo die `@local/firda-template` gebruikt, haalt een vastgezette release op met mise. Dat is de werkwijze voor privé-afhankelijkheden: altijd een releaseversie, nooit een lokale clone, junction of symlink, of `main`. Zie [Werkwijze privé-afhankelijkheden](https://github.com/Firda-Sneek/.github/pull/2) (Firda-Sneek/.github, PR #2).
+
+Eenmalig per pc: `gh auth login` met een account dat de privé-repo's van Firda-Sneek mag lezen. mise gebruikt die login.
+
+In de `mise.toml` van de consumer:
+
+```toml
+[tools]
+typst = "0.15.1"
+"github:fornwall/rust-script" = "0.36.0"
+"github:Firda-Sneek/template.firda-typst" = { version = "0.3.2", asset_pattern = "firda-template-typst-*.tar.gz" }
+
+[hooks]
+postinstall = "rust-script scripts/vendor-releases.rs"
+
+[env]
+TYPST_PACKAGE_PATH = "{{config_root}}/vendor/typst"
+```
+
+- **Exacte versie:** zet de versie volledig neer, zoals `0.3.2`. Niet `latest`, geen prefix zoals `0.3` en geen bereik.
+- **`asset_pattern`:** kiest het asset `firda-template-typst-<versie>.tar.gz`.
+- **Postinstall-hook:** het rust-script `scripts/vendor-releases.rs` in de consumer kopieert `local/` uit de installatiemap van mise naar `vendor/typst/local/`. `vendor/` staat niet in git (`/vendor/` in `.gitignore`).
+- **`TYPST_PACKAGE_PATH`:** wijst naar `vendor/typst`, zodat Typst `@local/firda-template:0.3.2` vindt.
+- `mise install` haalt de release op en draait de hook.
+
+Een versie bijwerken: pas de versie in `mise.toml` aan, draai `mise install` en pas de import aan.
+
+Het asset heeft deze indeling:
+
+```text
+firda-template-typst-<versie>.tar.gz
+  firda-template-typst-<versie>/
+    local/firda-template/<versie>/   typst.toml, lib.typ, template.typ, lesbeschrijving.typ,
+                                     README.md, CHANGELOG.md, LICENSE, assets/ (logo, Work Sans, OFL)
+```
+
+mise haalt de bovenste map eraf. Bij het asset staat `firda-template-typst-<versie>.tar.gz.sha256`. Work Sans (OFL) zit in het asset; Larken nooit. De workflow [`.github/workflows/release-asset.yml`](.github/workflows/release-asset.yml) bouwt het asset, zie [Nieuwe versie](#nieuwe-versie).
+
+Dit werkt pas als een release het nieuwe asset heeft. Release v0.3.2 heeft nu alleen `firda-template-0.3.2.tar.gz`, met de package-bestanden in de hoofdmap.
+
+### Verouderd: install-scripts
+
+`scripts/install.sh`, `scripts/install.ps1` en `tasks.install` zijn **verouderd**. Ze blijven staan tot alle consumers op mise met releases zijn overgestapt en Sven akkoord is met verwijderen.
 
 `mise run install` leest `name` en `version` uit `typst.toml` en maakt een link van
 `{data-dir}/typst/packages/local/firda-template/<versie>` naar deze repo. Wijzigingen in de template zijn daardoor direct zichtbaar in andere projecten.
@@ -50,6 +94,7 @@ Eerste keer in deze map? Dan vraagt mise om de config te vertrouwen (`mise trust
 - Staat er op de doelplek al een gewone map (bijvoorbeeld een handmatige kopie of clone), dan stopt het script. Die map verplaats of verwijder je zelf.
 - **Meerdere versies:** een link volgt de huidige checkout. Een oudere link (bijv. `0.1.0`) die naar deze repo wijst werkt na een versiebump niet meer: Typst geeft `package manifest contains mismatched version`. Het script waarschuwt hiervoor. Heb je de oude versie nog nodig, installeer die dan als kopie vanaf de tag: `git checkout v0.1.0 && FIRDA_INSTALL_MODE=copy mise run install && git checkout main` (verwijder eerst de oude link). Kopieën van verschillende versies staan gewoon naast elkaar.
 - Scripts: `scripts/install.sh` (Linux/macOS, ook Git Bash) en `scripts/install.ps1` (Windows).
+- Voor werk aan de template zelf blijven `mise run install` en de compile-tasks bruikbaar; de voorbeelden importeren de template via een pad in de repo.
 
 ## Gebruik
 
@@ -149,6 +194,8 @@ Soorten: `info`, `tip`, `waarschuwing`, `opdracht`, `docent`. In de PDF is dat e
 2. Tag de release met dezelfde versie, bijvoorbeeld `git tag v0.3.2 <sha> && git push origin v0.3.2`.
 3. Vul [`CHANGELOG.md`](CHANGELOG.md) aan.
 4. Werk de imports in de consumers bij (`@local/firda-template:<versie>`) en deze tabel.
+5. Publiceer de release. De workflow `Release-asset` bouwt `firda-template-typst-<versie>.tar.gz` en de SHA-256 en hangt ze aan de release. Wijkt de tag af van `version` in `typst.toml`, dan faalt de workflow.
+6. Bestaat de release al zonder het nieuwe asset, bijvoorbeeld v0.3.2: start `Release-asset` via workflow_dispatch vanaf `main` met de tag als invoer.
 
 `mise run install` in een consumer waarschuwt als de geïmporteerde versie niet overeenkomt met de versie in deze repo.
 
