@@ -197,7 +197,9 @@ Soorten: `info`, `tip`, `waarschuwing`, `opdracht`, `docent`. In de PDF is dat e
 5. Publiceer de release. De workflow `Release-asset` bouwt `firda-template-typst-<versie>.tar.gz` en de SHA-256 en hangt ze aan de release. Wijkt de tag af van `version` in `typst.toml`, dan faalt de workflow.
 6. Bestaat de release al zonder het nieuwe asset, bijvoorbeeld v0.3.2: start `Release-asset` via workflow_dispatch vanaf `main` met de tag als invoer.
 
-Verhoog `version` in `typst.toml` vóór elke nieuwe release. De workflow weigert een tag die niet bij die versie hoort. Blijft de versie gelijk, dan krijgt het asset dezelfde naam als het asset van de vorige release en vervangt `--clobber` dat bestand.
+Verhoog `version` in `typst.toml` vóór elke nieuwe release. De workflow weigert een tag die niet bij die versie hoort. Blijft de versie gelijk, dan krijgt het asset dezelfde naam als het asset van de vorige release; de workflow overschrijft een bestaand asset niet en faalt dan.
+
+Moet een asset opnieuw aan een release worden gehangen, bijvoorbeeld na een mislukte run? Verwijder dan eerst met de hand het bestaande `firda-template-typst-<versie>.tar.gz` en het `.sha256`-bestand van die release, en start daarna `Release-asset` opnieuw via workflow_dispatch.
 
 `mise run install` in een consumer waarschuwt als de geïmporteerde versie niet overeenkomt met de versie in deze repo.
 

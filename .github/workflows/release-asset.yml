@@ -67,7 +67,9 @@ jobs:
       - name: Bron uitchecken
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ steps.tag.outputs.tag || github.sha }}
+          # PR: de head-commit, niet de tijdelijke merge-commit, zodat het artefact
+          # byte-gelijk is aan een lokale build van de head.
+          ref: ${{ steps.tag.outputs.tag || github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
 
       - name: Tag en versie in typst.toml vergelijken
@@ -211,4 +213,4 @@ jobs:
         run: |
           set -euo pipefail
           sha256sum -c "firda-template-typst-$VERSION.tar.gz.sha256"
-          gh release upload "$TAG" "firda-template-typst-$VERSION.tar.gz" "firda-template-typst-$VERSION.tar.gz.sha256" --clobber --repo "$GITHUB_REPOSITORY"
+          gh release upload "$TAG" "firda-template-typst-$VERSION.tar.gz" "firda-template-typst-$VERSION.tar.gz.sha256" --repo "$GITHUB_REPOSITORY"
