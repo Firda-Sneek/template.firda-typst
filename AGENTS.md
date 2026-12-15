@@ -2,7 +2,7 @@
 
 Korte instructie voor AI-codeeragents in deze repository.
 
-Typst-library `@local/firda-template` (nu 0.3.2): huisstijl voor documenten van Firda Sneek. Entrypoint: `lib.typ`.
+Typst-library `@local/firda-template`: huisstijl voor documenten van Firda Sneek. Entrypoint: `lib.typ`. Versie: `version` in `typst.toml`.
 
 ## Commando's
 
@@ -31,7 +31,7 @@ Nieuwe hulpscripts: Python met PEP 723, `uv run --script`, en `python` + `uv` al
 ## Conventies
 
 - Documentatie in Typst.
-- Versie staat in `typst.toml`. Tags en GitHub-releases doet Sven; bump de versie alleen als hij daarom vraagt.
+- Versie staat in `typst.toml`. Een push naar `main` publiceert die versie als er nog geen release voor is (workflow `Release`). De workflow pusht niet naar `main`. Verhoog de versie in een pull request. Een tagnaam van een immutable release kan niet opnieuw gebruikt worden; publiceer dan het volgende nummer.
 - Larken is een commercieel font: nooit committen. Alleen gebruiken als `mise run install` het vond (marker `fonts/.larken`) of met `FIRDA_LARKEN=1` / `FIRDA_FONT_PATH`.
 - Zonder Larken: koppen in Libertinus Serif, tekst in Work Sans, geen font-warnings forceren.
 - Repo-namen volgen `prefix.kebab-case`.

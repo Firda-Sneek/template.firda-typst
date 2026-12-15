@@ -1,6 +1,8 @@
 # Bouwt het release-asset firda-template-typst-<versie>.tar.gz en hangt het aan de release.
 # Indeling: firda-template-typst-<versie>/local/firda-template/<versie>/ (Typst-package-path).
-# Sven maakt de tag en de release; deze workflow voegt alleen het asset en de SHA-256 toe.
+# De workflow Release maakt de tag en de release. Deze workflow voegt alleen het
+# asset en de SHA-256 toe. Een release die met GITHUB_TOKEN is aangemaakt start
+# deze workflow niet vanzelf; Release start hem daarom via workflow_dispatch.
 # Gewone workflow-stappen (tar, sha256sum, curl, gh); geen scripts in de repo.
 #
 # release: gepubliceerd  -> bouwt de getagde commit.
