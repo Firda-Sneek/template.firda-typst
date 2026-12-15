@@ -1,9 +1,7 @@
 # Publiceer de versie uit typst.toml als daar nog geen release voor is.
-# De workflow wijzigt main niet: de branch verlangt een gesigneerde pull request,
-# en een tagnaam van een immutable release kan daarna niet opnieuw gebruikt worden.
-# Een hogere versie zet je dus zelf in typst.toml. Na de merge maakt deze
-# workflow de tag en de release, en start Release-asset via workflow_dispatch.
-# Een release die met GITHUB_TOKEN wordt aangemaakt start Release-asset niet vanzelf.
+# De workflow wijzigt main niet. Release-asset bouwt het archief, hangt het aan
+# een draft en publiceert daarna. Een push van de tag met GITHUB_TOKEN start
+# deze workflow niet opnieuw.
 name: Release
 
 on:
@@ -13,7 +11,6 @@ on:
 
 permissions:
   contents: write
-  actions: write
 
 concurrency:
   group: release-main
@@ -22,56 +19,4 @@ concurrency:
 jobs:
   release:
     name: Release publiceren
-    runs-on: ubuntu-24.04
-    steps:
-      - name: Bron uitchecken
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 0
-          fetch-tags: true
-          persist-credentials: true
-
-      - name: Tags ophalen
-        run: git fetch origin --tags --force
-
-      - name: Release plannen
-        id: plan
-        run: python3 scripts/plan_release.py plan --github-output "$GITHUB_OUTPUT"
-
-      - name: Al gepubliceerd
-        if: steps.plan.outputs.action == 'released'
-        run: echo "${{ steps.plan.outputs.message }}"
-
-      - name: Tag, release en asset-workflow
-        if: steps.plan.outputs.action == 'publish' || steps.plan.outputs.action == 'noop'
-        env:
-          VERSION: ${{ steps.plan.outputs.version }}
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          tag="v$VERSION"
-          python3 scripts/plan_release.py notes "$VERSION" --out "$RUNNER_TEMP/notes.md"
-          if ! git rev-parse -q --verify "refs/tags/$tag^{commit}" >/dev/null; then
-            git tag -a "$tag" -m "Release $tag"
-            if ! git push origin "$tag" 2>"$RUNNER_TEMP/tag-push.txt"; then
-              cat "$RUNNER_TEMP/tag-push.txt"
-              echo "::error::Tag $tag kan niet worden aangemaakt. Bij een immutable release blijft een gebruikte tagnaam geblokkeerd. Verhoog version in typst.toml."
-              exit 1
-            fi
-          elif [ "$(git rev-parse "$tag^{commit}")" != "$(git rev-parse HEAD)" ]; then
-            echo "::error::Tag $tag wijst niet naar deze commit. Een immutable release verplaatst die tag niet. Verhoog version in typst.toml."
-            exit 1
-          fi
-          asset="firda-template-typst-$VERSION.tar.gz"
-          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            names=$(gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name')
-            if printf '%s\n' "$names" | grep -qx "$asset"; then
-              echo "Release $tag heeft $asset al."
-              exit 0
-            fi
-          else
-            gh release create "$tag" --repo "$GITHUB_REPOSITORY" --verify-tag --title "$tag" --notes-file "$RUNNER_TEMP/notes.md"
-          fi
-          gh workflow run release-asset.yml --repo "$GITHUB_REPOSITORY" --ref main -f "tag=$tag"
+    uses: ./.github/workflows/release-asset.yml
