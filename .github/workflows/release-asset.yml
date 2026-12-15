@@ -112,7 +112,10 @@ jobs:
           # Zelfde inhoud als het eerdere asset firda-template-<versie>.tar.gz.
           cp typst.toml lib.typ template.typ lesbeschrijving.typ README.md CHANGELOG.md LICENSE "$pkg/"
           cp -R assets "$pkg/"
-          tar -czf "$top.tar.gz" -C build "$top"
+          # Reproduceerbaar: vaste volgorde, eigenaar en tijd (committijd van de uitgecheckte bron),
+          # en gzip zonder tijdstempel. Opnieuw bouwen van dezelfde commit geeft dezelfde SHA-256.
+          mtime="@$(git log -1 --format=%ct)"
+          tar --sort=name --mtime="$mtime" --owner=0 --group=0 --numeric-owner -cf - -C build "$top" | gzip -n > "$top.tar.gz"
           sha256sum "$top.tar.gz" > "$top.tar.gz.sha256"
           tar -tzvf "$top.tar.gz"
           cat "$top.tar.gz.sha256"
@@ -126,28 +129,54 @@ jobs:
           pkg="$top/local/firda-template/$VERSION"
           listing=$(tar -tzf "$top.tar.gz")
           if printf '%s\n' "$listing" | grep -qi 'larken'; then
-            echo "::error::Larken zit in het asset; dat mag nooit"
+            echo "::error::Larken zit in het asset (bestandsnaam); dat mag nooit"
             exit 1
           fi
-          if printf '%s\n' "$listing" | grep -Ev "^$top/|^$top/local/|^$top/local/firda-template/|^$pkg/"; then
+          # Elk pad is precies een van de drie mappen boven de package-map, of ligt in de package-map.
+          # Vaste tekstvergelijking, geen regex.
+          buiten=""
+          while IFS= read -r pad; do
+            pad="${pad%/}"
+            case "$pad" in
+              "$top"|"$top/local"|"$top/local/firda-template"|"$pkg"|"$pkg/"*) ;;
+              *) buiten="$buiten$pad"$'\n' ;;
+            esac
+          done <<< "$listing"
+          if [ -n "$buiten" ]; then
+            printf '%s' "$buiten"
             echo "::error::Asset heeft paden buiten $pkg/"
             exit 1
           fi
+          # Geen symlinks of andere bijzondere items: alleen gewone bestanden en mappen.
+          if tar -tvzf "$top.tar.gz" | grep -Ev '^[-d]'; then
+            echo "::error::Asset bevat een symlink of ander bijzonder item"
+            exit 1
+          fi
+          rm -rf controle && mkdir controle && tar -xzf "$top.tar.gz" -C controle
+          # Alleen fontbestanden: de tekstbestanden (README, CHANGELOG, template.typ) noemen
+          # Larken wel, maar leveren het font niet mee. Een fontbestand met "Larken" in de
+          # inhoud (naamtabellen) wordt geweigerd, ook onder een andere bestandsnaam.
+          larken_fonts=$(find controle -type f \( -iname '*.ttf' -o -iname '*.otf' -o -iname '*.ttc' -o -iname '*.otc' -o -iname '*.woff' -o -iname '*.woff2' \) -exec grep -Hi -a -l 'larken' {} + || true)
+          if [ -n "$larken_fonts" ]; then
+            printf '%s\n' "$larken_fonts"
+            echo "::error::Larken komt voor in de inhoud van een fontbestand in het asset; dat mag nooit"
+            exit 1
+          fi
           for f in typst.toml lib.typ template.typ lesbeschrijving.typ LICENSE assets/Firda_Logo_Groen_RGB.svg assets/fonts/OFL.txt; do
-            if ! printf '%s\n' "$listing" | grep -qx "$pkg/$f"; then
+            if ! printf '%s\n' "$listing" | grep -qxF "$pkg/$f"; then
               echo "::error::$f ontbreekt in het asset"
               exit 1
             fi
           done
           while read -r _ file; do
             [ -n "$file" ] || continue
-            if ! printf '%s\n' "$listing" | grep -qx "$pkg/assets/fonts/$file"; then
+            if ! printf '%s\n' "$listing" | grep -qxF "$pkg/assets/fonts/$file"; then
               echo "::error::Work Sans $file ontbreekt in het asset"
               exit 1
             fi
           done < assets/fonts/worksans.sha256
           sha256sum -c "$top.tar.gz.sha256"
-          echo "Asset in orde: geen Larken, Work Sans aanwezig, indeling $pkg/"
+          echo "Asset in orde: geen Larken (naam en inhoud), Work Sans aanwezig, indeling $pkg/"
 
       - name: Asset als run-artefact bewaren
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

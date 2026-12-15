@@ -36,7 +36,7 @@ Eerste keer in deze map? Dan vraagt mise om de config te vertrouwen (`mise trust
 
 ## Gebruik in een andere repo (mise en releases)
 
-Een repo die `@local/firda-template` gebruikt, haalt een vastgezette release op met mise. Dat is de werkwijze voor privé-afhankelijkheden: altijd een releaseversie, nooit een lokale clone, junction of symlink, of `main`. Zie [Werkwijze privé-afhankelijkheden](https://github.com/Firda-Sneek/.github/pull/2) (Firda-Sneek/.github, PR #2).
+Een repo die `@local/firda-template` gebruikt, haalt een vastgezette release op met mise. Dat is de werkwijze voor privé-afhankelijkheden: altijd een releaseversie, nooit een lokale clone, junction of symlink, of `main`. Zie [Werkwijze privé-afhankelijkheden](https://github.com/Firda-Sneek/.github/pull/2) (Firda-Sneek/.github, PR #2). Na de merge van die PR verwijst deze link naar het samengevoegde document.
 
 Eenmalig per pc: `gh auth login` met een account dat de privé-repo's van Firda-Sneek mag lezen. mise gebruikt die login.
 
@@ -196,6 +196,8 @@ Soorten: `info`, `tip`, `waarschuwing`, `opdracht`, `docent`. In de PDF is dat e
 4. Werk de imports in de consumers bij (`@local/firda-template:<versie>`) en deze tabel.
 5. Publiceer de release. De workflow `Release-asset` bouwt `firda-template-typst-<versie>.tar.gz` en de SHA-256 en hangt ze aan de release. Wijkt de tag af van `version` in `typst.toml`, dan faalt de workflow.
 6. Bestaat de release al zonder het nieuwe asset, bijvoorbeeld v0.3.2: start `Release-asset` via workflow_dispatch vanaf `main` met de tag als invoer.
+
+Verhoog `version` in `typst.toml` vóór elke nieuwe release. De workflow weigert een tag die niet bij die versie hoort. Blijft de versie gelijk, dan krijgt het asset dezelfde naam als het asset van de vorige release en vervangt `--clobber` dat bestand.
 
 `mise run install` in een consumer waarschuwt als de geïmporteerde versie niet overeenkomt met de versie in deze repo.
 
