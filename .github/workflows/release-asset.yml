@@ -1,92 +1,77 @@
-# Bouwt het release-asset firda-template-typst-<versie>.tar.gz en hangt het aan de release.
+# Bouwt het release-asset firda-template-typst-<versie>.tar.gz.
 # Indeling: firda-template-typst-<versie>/local/firda-template/<versie>/ (Typst-package-path).
-# De workflow Release maakt de tag en de release. Deze workflow voegt alleen het
-# asset en de SHA-256 toe. Een release die met GITHUB_TOKEN is aangemaakt start
-# deze workflow niet vanzelf; Release start hem daarom via workflow_dispatch.
-# Gewone workflow-stappen (tar, sha256sum, curl, gh); geen scripts in de repo.
 #
-# release: gepubliceerd  -> bouwt de getagde commit.
-# workflow_dispatch     -> start vanaf de default branch (daar staat deze workflow),
-#                          bouwt de inhoud van de opgegeven tag, bijvoorbeeld v0.3.2.
-# pull_request          -> proefbouw van de PR, zonder upload.
+# pull_request     -> proefbouw, zonder release.
+# workflow_call    -> aangeroepen door de workflow Release. Dan maakt deze
+#                     workflow de tag, hangt tar.gz en SHA-256 aan een draft en
+#                     publiceert daarna. gh release create met de bestanden doet
+#                     die drie stappen. Een losse upload naar een al gepubliceerde
+#                     release gebeurt niet: een immutable release weigert dat.
+# Gewone workflow-stappen (tar, sha256sum, curl, gh). Het plan leest scripts/plan_release.py.
 name: Release-asset
 
 on:
-  release:
-    types: [published]
-  workflow_dispatch:
-    inputs:
-      tag:
-        description: "Tag van de release, bijvoorbeeld v0.3.2"
-        required: true
-        type: string
   pull_request:
+  workflow_call:
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
-  group: release-asset-${{ github.event.release.tag_name || inputs.tag || github.ref }}
+  group: release-asset-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
-  asset:
-    name: Asset bouwen
+  plan:
+    name: Release plannen
     runs-on: ubuntu-24.04
     permissions:
       contents: read
     outputs:
-      tag: ${{ steps.tag.outputs.tag }}
+      action: ${{ steps.plan.outputs.action }}
+      version: ${{ steps.plan.outputs.version }}
+      message: ${{ steps.plan.outputs.message }}
+    steps:
+      - name: Bron uitchecken
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+          fetch-tags: true
+          persist-credentials: false
+
+      - name: Tags ophalen
+        run: git fetch origin --tags --force
+
+      - name: Release plannen
+        id: plan
+        run: python3 scripts/plan_release.py plan --github-output "$GITHUB_OUTPUT"
+
+  asset:
+    name: Asset bouwen
+    needs: plan
+    if: ${{ github.event_name == 'pull_request' || needs.plan.outputs.action == 'publish' || needs.plan.outputs.action == 'noop' }}
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    outputs:
       version: ${{ steps.versie.outputs.version }}
     steps:
-      - name: Tag bepalen
-        id: tag
-        env:
-          EVENT_NAME: ${{ github.event_name }}
-          RELEASE_TAG: ${{ github.event.release.tag_name }}
-          INPUT_TAG: ${{ inputs.tag }}
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          case "$EVENT_NAME" in
-            release) tag="$RELEASE_TAG" ;;
-            workflow_dispatch) tag="$INPUT_TAG" ;;
-            *) tag="" ;;
-          esac
-          if [ "$EVENT_NAME" != "pull_request" ]; then
-            if [[ ! "$tag" =~ ^v?[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-              echo "::error::Ongeldige tag '$tag'; verwacht bijvoorbeeld v0.3.2"
-              exit 1
-            fi
-            if ! gh api "repos/$GITHUB_REPOSITORY/releases/tags/$tag" --jq .tag_name >/dev/null; then
-              echo "::error::Er is geen release voor tag '$tag'"
-              exit 1
-            fi
-          fi
-          echo "tag=$tag" >> "$GITHUB_OUTPUT"
-          echo "Bron: ${tag:-deze PR (proefbouw, geen upload)}"
-
       - name: Bron uitchecken
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           # PR: de head-commit, niet de tijdelijke merge-commit, zodat het artefact
           # byte-gelijk is aan een lokale build van de head.
-          ref: ${{ steps.tag.outputs.tag || github.event.pull_request.head.sha || github.sha }}
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
 
-      - name: Tag en versie in typst.toml vergelijken
+      - name: Versie in typst.toml lezen
         id: versie
-        env:
-          TAG: ${{ steps.tag.outputs.tag }}
         run: |
           set -euo pipefail
           version=$(sed -n 's/^version *= *"\(.*\)".*/\1/p' typst.toml | head -n 1)
           if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
             echo "::error::Kan geen versie lezen uit typst.toml (gevonden: '$version')"
-            exit 1
-          fi
-          if [ -n "$TAG" ] && [ "${TAG#v}" != "$version" ]; then
-            echo "::error::Tag '$TAG' hoort niet bij versie '$version' in typst.toml"
             exit 1
           fi
           echo "version=$version" >> "$GITHUB_OUTPUT"
@@ -192,27 +177,85 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
-  upload:
-    name: Asset aan de release hangen
-    needs: asset
-    if: github.event_name == 'release' || github.event_name == 'workflow_dispatch'
+  publish:
+    name: Draft, assets, publiceren
+    needs: [plan, asset]
+    if: ${{ github.event_name != 'pull_request' && needs.asset.result == 'success' && (needs.plan.outputs.action == 'publish' || needs.plan.outputs.action == 'noop') }}
     runs-on: ubuntu-24.04
     permissions:
-      contents: write # gh release upload
+      contents: write
     steps:
+      - name: Bron uitchecken
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          fetch-tags: true
+          persist-credentials: true
+
       - name: Artefact ophalen
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: release-asset
           path: release-asset
 
-      - name: SHA-256 controleren en asset aan de release hangen
-        working-directory: release-asset
+      - name: Tag, draft met assets, en pas daarna publiceren
         env:
           VERSION: ${{ needs.asset.outputs.version }}
-          TAG: ${{ needs.asset.outputs.tag }}
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          sha256sum -c "firda-template-typst-$VERSION.tar.gz.sha256"
-          gh release upload "$TAG" "firda-template-typst-$VERSION.tar.gz" "firda-template-typst-$VERSION.tar.gz.sha256" --repo "$GITHUB_REPOSITORY"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch origin --tags --force
+          tag="v$VERSION"
+          tarname="firda-template-typst-$VERSION.tar.gz"
+          sumname="$tarname.sha256"
+          (
+            cd release-asset
+            sha256sum -c "$sumname"
+          )
+          python3 scripts/plan_release.py notes "$VERSION" --out "$RUNNER_TEMP/notes.md"
+          if ! git rev-parse -q --verify "refs/tags/$tag^{commit}" >/dev/null; then
+            git tag -a "$tag" -m "Release $tag"
+            if ! git push origin "$tag" 2>"$RUNNER_TEMP/tag-push.txt"; then
+              cat "$RUNNER_TEMP/tag-push.txt"
+              echo "::error::Tag $tag kan niet worden aangemaakt. Bij een immutable release blijft een gebruikte tagnaam geblokkeerd. Verhoog version in typst.toml."
+              exit 1
+            fi
+          elif [ "$(git rev-parse "$tag^{commit}")" != "$(git rev-parse HEAD)" ]; then
+            echo "::error::Tag $tag wijst niet naar deze commit. Een immutable release verplaatst die tag niet. Verhoog version in typst.toml."
+            exit 1
+          fi
+          names=""
+          is_draft=false
+          have_release=false
+          if json=$(gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json isDraft,assets 2>/dev/null); then
+            have_release=true
+            is_draft=$(printf '%s' "$json" | jq -r .isDraft)
+            names=$(printf '%s' "$json" | jq -r '.assets[].name')
+          fi
+          has() { printf '%s\n' "$names" | grep -qx "$1"; }
+          if [ "$have_release" = true ] && [ "$is_draft" = false ]; then
+            if has "$tarname" && has "$sumname"; then
+              echo "Release $tag heeft beide bestanden al."
+              exit 0
+            fi
+            echo "::error::Release $tag is al gepubliceerd zonder beide bestanden. Een immutable release neemt geen assets meer aan. Verhoog version in typst.toml."
+            exit 1
+          fi
+          if [ "$have_release" = true ] && [ "$is_draft" = true ]; then
+            upload=()
+            has "$tarname" || upload+=("release-asset/$tarname")
+            has "$sumname" || upload+=("release-asset/$sumname")
+            if [ "${#upload[@]}" -gt 0 ]; then
+              gh release upload "$tag" "${upload[@]}" --repo "$GITHUB_REPOSITORY"
+            fi
+            gh release edit "$tag" --repo "$GITHUB_REPOSITORY" --draft=false
+            exit 0
+          fi
+          gh release create "$tag" "release-asset/$tarname" "release-asset/$sumname" \
+            --repo "$GITHUB_REPOSITORY" \
+            --verify-tag \
+            --title "$tag" \
+            --notes-file "$RUNNER_TEMP/notes.md"

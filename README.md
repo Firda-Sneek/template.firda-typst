@@ -46,7 +46,7 @@ In de `mise.toml` van de consumer:
 [tools]
 typst = "0.15.1"
 "github:fornwall/rust-script" = "0.36.0"
-"github:Firda-Sneek/template.firda-typst" = { version = "0.3.2", asset_pattern = "firda-template-typst-*.tar.gz" }
+"github:Firda-Sneek/template.firda-typst" = { version = "0.4.2", asset_pattern = "firda-template-typst-*.tar.gz" }
 
 [hooks]
 postinstall = "rust-script scripts/vendor-releases.rs"
@@ -55,10 +55,10 @@ postinstall = "rust-script scripts/vendor-releases.rs"
 TYPST_PACKAGE_PATH = "{{config_root}}/vendor/typst"
 ```
 
-- **Exacte versie:** zet de versie volledig neer, zoals `0.3.2`. Niet `latest`, geen prefix zoals `0.3` en geen bereik.
+- **Exacte versie:** zet de versie volledig neer, zoals `0.4.2`. Niet `latest`, geen prefix zoals `0.4` en geen bereik.
 - **`asset_pattern`:** kiest het asset `firda-template-typst-<versie>.tar.gz`.
 - **Postinstall-hook:** het rust-script `scripts/vendor-releases.rs` in de consumer kopieert `local/` uit de installatiemap van mise naar `vendor/typst/local/`. `vendor/` staat niet in git (`/vendor/` in `.gitignore`).
-- **`TYPST_PACKAGE_PATH`:** wijst naar `vendor/typst`, zodat Typst `@local/firda-template:0.3.2` vindt.
+- **`TYPST_PACKAGE_PATH`:** wijst naar `vendor/typst`, zodat Typst `@local/firda-template:0.4.2` vindt.
 - `mise install` haalt de release op en draait de hook.
 
 Een versie bijwerken: pas de versie in `mise.toml` aan, draai `mise install` en pas de import aan.
@@ -72,9 +72,9 @@ firda-template-typst-<versie>.tar.gz
                                      README.md, CHANGELOG.md, LICENSE, assets/ (logo, Work Sans, OFL)
 ```
 
-mise haalt de bovenste map eraf. Bij het asset staat `firda-template-typst-<versie>.tar.gz.sha256`. Work Sans (OFL) zit in het asset; Larken nooit. De workflow [`.github/workflows/release-asset.yml`](.github/workflows/release-asset.yml) bouwt het asset, zie [Nieuwe versie](#nieuwe-versie).
+mise haalt de bovenste map eraf. Bij het asset staat `firda-template-typst-<versie>.tar.gz.sha256`. Work Sans (OFL) zit in het asset; Larken nooit. De workflow [Release](.github/workflows/release.yml) bouwt het asset en publiceert het, zie [Nieuwe versie](#nieuwe-versie).
 
-Dit werkt pas als een release het nieuwe asset heeft. Release v0.3.2 heeft nu alleen `firda-template-0.3.2.tar.gz`, met de package-bestanden in de hoofdmap.
+Dit werkt pas als een release het asset `firda-template-typst-<versie>.tar.gz` heeft. `v0.3.2` heeft alleen `firda-template-0.3.2.tar.gz`, met de package-bestanden in de hoofdmap. `v0.4.0` en `v0.4.1` hebben dit asset niet. `v0.4.1` is gepubliceerd zonder bestanden; die kunnen er niet meer aan. De eerste versie met dit asset is `0.4.2`.
 
 ### Verouderd: install-scripts
 
@@ -191,16 +191,14 @@ Soorten: `info`, `tip`, `waarschuwing`, `opdracht`, `docent`. In de PDF is dat e
 ## Nieuwe versie
 
 1. Verhoog `version` in `typst.toml` en schuif de tekst onder `## Unreleased` in [`CHANGELOG.md`](CHANGELOG.md) naar die versie.
-2. Merge de pull request naar `main`. De workflow [Release](.github/workflows/release.yml) maakt tag `v<versie>` en de GitHub-release op die merge-commit, en start daarna [Release-asset](.github/workflows/release-asset.yml). Die bouwt `firda-template-typst-<versie>.tar.gz` en de SHA-256 en hangt ze aan de release.
+2. Merge de pull request naar `main`. De workflow [Release](.github/workflows/release.yml) bouwt `firda-template-typst-<versie>.tar.gz` en de SHA-256, maakt tag `v<versie>` op die merge-commit, hangt beide bestanden aan een draft en publiceert daarna. `gh release create` met de bestanden doet draft, upload en publiceren.
 3. Werk de imports in de consumers bij (`@local/firda-template:<versie>`) en de tabel hierboven.
 
-De workflow wijzigt `main` niet. `main` verlangt een pull request, en een release die de workflow met `GITHUB_TOKEN` aanmaakt start `Release-asset` niet vanzelf; daarom start Release die workflow zelf.
+De workflow wijzigt `main` niet. `main` verlangt een pull request.
 
-Releases zijn immutable. De tag blijft aan één commit vast, de assets kunnen niet vervangen worden, en een tagnaam blijft geblokkeerd nadat de release is verwijderd. Versie 0.4.0 is zo'n naam: de release wees naar de commit waarin `typst.toml` nog `0.3.2` zei. De eerstvolgende publiceerbare versie is 0.4.1.
+Releases zijn immutable. De tag blijft aan één commit vast, de assets kunnen na publicatie niet toegevoegd of vervangen worden, en een tagnaam blijft geblokkeerd nadat de release is verwijderd. `v0.4.0` wees naar de commit waarin `typst.toml` nog `0.3.2` zei. `v0.4.1` is gepubliceerd zonder bestanden. Beide namen zijn niet opnieuw te gebruiken. De eerstvolgende versie is hoger dan `0.4.1`.
 
-Blijft de versie gelijk, dan krijgt het asset dezelfde naam als het asset van de vorige release. De workflow overschrijft een bestaand asset niet en faalt dan.
-
-Moet een asset opnieuw aan een release worden gehangen, bijvoorbeeld na een mislukte run? Verwijder dan eerst met de hand het bestaande `firda-template-typst-<versie>.tar.gz` en het `.sha256`-bestand van die release, en start daarna `Release-asset` opnieuw via workflow_dispatch.
+Een release die al gepubliceerd is zonder asset laat je niet herstellen door een bestand te verwijderen of `Release-asset` opnieuw te starten. Verhoog `version` en merge opnieuw.
 
 `mise run install` in een consumer waarschuwt als de geïmporteerde versie niet overeenkomt met de versie in deze repo.
 

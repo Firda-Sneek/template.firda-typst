@@ -31,7 +31,7 @@ Nieuwe hulpscripts: Python met PEP 723, `uv run --script`, en `python` + `uv` al
 ## Conventies
 
 - Documentatie in Typst.
-- Versie staat in `typst.toml`. Een push naar `main` publiceert die versie als er nog geen release voor is (workflow `Release`). De workflow pusht niet naar `main`. Verhoog de versie in een pull request. Een tagnaam van een immutable release kan niet opnieuw gebruikt worden; publiceer dan het volgende nummer.
+- Versie staat in `typst.toml`. Een push naar `main` publiceert die versie als er nog geen release voor is (workflow `Release`). Het asset gaat aan een draft en de release wordt daarna pas gepubliceerd. De workflow pusht niet naar `main`. Verhoog de versie in een pull request. Een tagnaam van een immutable release kan niet opnieuw gebruikt worden; `v0.4.0` en `v0.4.1` hebben geen bruikbaar asset.
 - Larken is een commercieel font: nooit committen. Alleen gebruiken als `mise run install` het vond (marker `fonts/.larken`) of met `FIRDA_LARKEN=1` / `FIRDA_FONT_PATH`.
 - Zonder Larken: koppen in Libertinus Serif, tekst in Work Sans, geen font-warnings forceren.
 - Repo-namen volgen `prefix.kebab-case`.
