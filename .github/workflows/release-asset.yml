@@ -40,9 +40,6 @@ jobs:
           fetch-tags: true
           persist-credentials: false
 
-      - name: Tags ophalen
-        run: git fetch origin --tags --force
-
       - name: Release plannen
         id: plan
         run: python3 scripts/plan_release.py plan --github-output "$GITHUB_OUTPUT"
