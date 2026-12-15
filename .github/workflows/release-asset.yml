@@ -32,7 +32,10 @@ jobs:
     name: Asset bouwen
     runs-on: ubuntu-24.04
     permissions:
-      contents: write # gh release upload
+      contents: read
+    outputs:
+      tag: ${{ steps.tag.outputs.tag }}
+      version: ${{ steps.versie.outputs.version }}
     steps:
       - name: Tag bepalen
         id: tag
@@ -146,12 +149,37 @@ jobs:
           sha256sum -c "$top.tar.gz.sha256"
           echo "Asset in orde: geen Larken, Work Sans aanwezig, indeling $pkg/"
 
-      - name: Asset aan de release hangen
-        if: github.event_name != 'pull_request'
+      - name: Asset als run-artefact bewaren
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-asset
+          path: |
+            firda-template-typst-${{ steps.versie.outputs.version }}.tar.gz
+            firda-template-typst-${{ steps.versie.outputs.version }}.tar.gz.sha256
+          if-no-files-found: error
+          retention-days: 7
+
+  upload:
+    name: Asset aan de release hangen
+    needs: asset
+    if: github.event_name == 'release' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write # gh release upload
+    steps:
+      - name: Artefact ophalen
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release-asset
+          path: release-asset
+
+      - name: SHA-256 controleren en asset aan de release hangen
+        working-directory: release-asset
         env:
-          VERSION: ${{ steps.versie.outputs.version }}
-          TAG: ${{ steps.tag.outputs.tag }}
+          VERSION: ${{ needs.asset.outputs.version }}
+          TAG: ${{ needs.asset.outputs.tag }}
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
+          sha256sum -c "firda-template-typst-$VERSION.tar.gz.sha256"
           gh release upload "$TAG" "firda-template-typst-$VERSION.tar.gz" "firda-template-typst-$VERSION.tar.gz.sha256" --clobber --repo "$GITHUB_REPOSITORY"
