@@ -190,14 +190,15 @@ Soorten: `info`, `tip`, `waarschuwing`, `opdracht`, `docent`. In de PDF is dat e
 
 ## Nieuwe versie
 
-1. Verhoog `version` in `typst.toml`.
-2. Tag de release met dezelfde versie, bijvoorbeeld `git tag v0.3.2 <sha> && git push origin v0.3.2`.
-3. Vul [`CHANGELOG.md`](CHANGELOG.md) aan.
-4. Werk de imports in de consumers bij (`@local/firda-template:<versie>`) en deze tabel.
-5. Publiceer de release. De workflow `Release-asset` bouwt `firda-template-typst-<versie>.tar.gz` en de SHA-256 en hangt ze aan de release. Wijkt de tag af van `version` in `typst.toml`, dan faalt de workflow.
-6. Bestaat de release al zonder het nieuwe asset, bijvoorbeeld v0.3.2: start `Release-asset` via workflow_dispatch vanaf `main` met de tag als invoer.
+1. Verhoog `version` in `typst.toml` en schuif de tekst onder `## Unreleased` in [`CHANGELOG.md`](CHANGELOG.md) naar die versie.
+2. Merge de pull request naar `main`. De workflow [Release](.github/workflows/release.yml) maakt tag `v<versie>` en de GitHub-release op die merge-commit, en start daarna [Release-asset](.github/workflows/release-asset.yml). Die bouwt `firda-template-typst-<versie>.tar.gz` en de SHA-256 en hangt ze aan de release.
+3. Werk de imports in de consumers bij (`@local/firda-template:<versie>`) en de tabel hierboven.
 
-Verhoog `version` in `typst.toml` vóór elke nieuwe release. De workflow weigert een tag die niet bij die versie hoort. Blijft de versie gelijk, dan krijgt het asset dezelfde naam als het asset van de vorige release; de workflow overschrijft een bestaand asset niet en faalt dan.
+De workflow wijzigt `main` niet. `main` verlangt een pull request, en een release die de workflow met `GITHUB_TOKEN` aanmaakt start `Release-asset` niet vanzelf; daarom start Release die workflow zelf.
+
+Releases zijn immutable. De tag blijft aan één commit vast, de assets kunnen niet vervangen worden, en een tagnaam blijft geblokkeerd nadat de release is verwijderd. Versie 0.4.0 is zo'n naam: de release wees naar de commit waarin `typst.toml` nog `0.3.2` zei. De eerstvolgende publiceerbare versie is 0.4.1.
+
+Blijft de versie gelijk, dan krijgt het asset dezelfde naam als het asset van de vorige release. De workflow overschrijft een bestaand asset niet en faalt dan.
 
 Moet een asset opnieuw aan een release worden gehangen, bijvoorbeeld na een mislukte run? Verwijder dan eerst met de hand het bestaande `firda-template-typst-<versie>.tar.gz` en het `.sha256`-bestand van die release, en start daarna `Release-asset` opnieuw via workflow_dispatch.
 

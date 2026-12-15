@@ -4,6 +4,10 @@ Versies van `@local/firda-template`. Tag elke versie als `v<versie>`.
 
 ## Unreleased
 
+## 0.4.1
+
+- **0.4.0 niet gepubliceerd:** de release `v0.4.0` wees naar de commit waarin `typst.toml` nog `0.3.2` zei, en was immutable. Die tagnaam blijft geblokkeerd. Deze versie is de eerste die het release-asset kan krijgen.
+- **Release op main:** een push naar `main` start de workflow `Release` als de versie in `typst.toml` nog geen release heeft. De workflow maakt de tag en de GitHub-release en start daarna `Release-asset` via workflow_dispatch, want een release die de workflow zelf aanmaakt met `GITHUB_TOKEN` start andere workflows niet. De workflow pusht niet naar `main`. Een al gebruikte tagnaam laat de workflow stoppen; verhoog dan `version`.
 - **Release-asset voor mise:** nieuwe workflow `Release-asset` (bij een gepubliceerde release, en via workflow_dispatch met een tag) bouwt `firda-template-typst-<versie>.tar.gz` met de indeling `firda-template-typst-<versie>/local/firda-template/<versie>/`, plus een SHA-256-bestand, en hangt beide aan de release. De workflow controleert dat de tag bij de versie in `typst.toml` hoort, dat Work Sans in het asset zit en dat Larken er niet in zit. De inhoud is gelijk aan het eerdere asset `firda-template-<versie>.tar.gz`.
 - **Release-asset, controles en reproduceerbaarheid:** de controle op paden buiten de package-map werkt nu echt (vaste tekstvergelijking). Symlinks in het asset worden geweigerd, en een fontbestand met "Larken" in de inhoud ook. Het archief is reproduceerbaar (vaste volgorde, eigenaar en committijd, gzip zonder tijdstempel), zodat opnieuw bouwen dezelfde SHA-256 geeft.
 - **README:** gebruik in andere repo's via mise en een vastgezette release (`asset_pattern`, postinstall-hook, `vendor/`, `TYPST_PACKAGE_PATH`). De install-scripts en `tasks.install` zijn als verouderd gemarkeerd; ze blijven staan tot alle consumers zijn overgestapt en Sven akkoord is met verwijderen.
